@@ -1,0 +1,9 @@
+# One file per run. Copy this file and name it after the run,
+# e.g. amem_gpt-4o-mini_k10_seed0.yaml
+method: amem          # amem | full_context | extension
+backend: openai
+model: gpt-4o-mini
+k: 10                 # retrieved memories per question
+seed: 0
+dataset: a_mem/data/locomo10.json
+output: results/raw/amem_gpt-4o-mini_k10_seed0.json

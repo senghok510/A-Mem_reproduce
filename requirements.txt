@@ -1,0 +1,19 @@
+# Not pinned yet. Copied from a_mem/requirements.txt.
+# Once the environment works, replace this list with: pip freeze > requirements.txt
+numpy
+sentence-transformers
+scikit-learn
+torch
+transformers
+nltk
+rank-bm25
+openai
+litellm
+ollama
+rouge-score
+bert-score
+tqdm
+pandas
+python-dotenv
+pyyaml
+pytest
