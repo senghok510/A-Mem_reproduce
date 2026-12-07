@@ -4,6 +4,10 @@ __pycache__/
 .venv/
 .env
 .ipynb_checkpoints/
+# memory caches the authors' script writes inside a_mem/
+a_mem/cached_memories_*/
+a_mem/logs/
 report/*.aux
 report/*.log
 report/*.out
+logs/
