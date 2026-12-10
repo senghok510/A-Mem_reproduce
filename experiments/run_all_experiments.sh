@@ -4,11 +4,14 @@
 #
 # Adapted from the authors' a_mem/run_all_experiments.sh, which is left unchanged.
 # Same flow: start a vLLM server -> wait until ready -> run test_advanced_robust.py
-# -> stop the server. Same vLLM settings: float16, --enforce-eager, V0 engine,
-# xFormers attention (needs vllm==0.8.5, the version the authors used).
+# -> stop the server. Same vLLM settings where they still exist: float16 and
+# --enforce-eager. The authors' V0 engine and xFormers attention were removed in
+# modern vLLM (V1-only), so those two env vars are no longer set and vLLM chooses
+# its own attention backend.
 #
 # Changes from the original:
 #   - paths, Python envs, GPU and ports are variables, not the authors' cluster paths
+#   - one virtualenv (.venv) for both A-Mem and vLLM, not a separate vLLM env
 #   - each model runs at the k values the paper uses (Table 8), not only the default k=10
 #   - one GPU: models run one at a time (or two at once with PAIR=1)
 #   - --max-model-len 8192 (as in their run_k_sweep.sh): k=50 prompts can pass 4096
@@ -29,7 +32,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 WORKDIR="$REPO/a_mem"
 AMEM_PYTHON="${AMEM_PYTHON:-$REPO/.venv/bin/python}"
-VLLM_PYTHON="${VLLM_PYTHON:-$REPO/.venv-vllm/bin/python}"
+VLLM_PYTHON="${VLLM_PYTHON:-$REPO/.venv/bin/python}"
 DATASET="data/locomo10.json"
 RAW="$REPO/results/raw"
 LOGS="$REPO/logs"
@@ -58,7 +61,12 @@ log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >&2; }
 
 kill_port() {
     local port=$1 pids
-    pids=$(lsof -ti :"$port" 2>/dev/null || true)
+    # lsof is absent on some hosts; fall back to matching the server's command line.
+    if command -v lsof >/dev/null 2>&1; then
+        pids=$(lsof -ti :"$port" 2>/dev/null || true)
+    else
+        pids=$(pgrep -f "vllm.entrypoints.openai.api_server.*--port $port" 2>/dev/null || true)
+    fi
     if [ -n "$pids" ]; then
         log "Killing processes on port $port: $pids"
         echo "$pids" | xargs kill -9 2>/dev/null || true
@@ -86,13 +94,32 @@ wait_for_server() {
     return 1
 }
 
+# Wait until the GPU has actually released its memory. A just-killed vLLM server
+# can hold GiBs for several seconds, and vLLM's own profiling aborts if free
+# memory grows while it measures. Skipped under PAIR=1, where two servers share
+# the GPU on purpose.
+wait_for_gpu_free() {
+    local timeout=${GPU_FREE_TIMEOUT:-180} elapsed=0 used=""
+    [ "$PAIR" = "1" ] && return 0
+    while [ "$elapsed" -lt "$timeout" ]; do
+        used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits \
+               -i "$GPU" 2>/dev/null | head -1 | tr -cd '0-9')
+        if [ -n "$used" ] && [ "$used" -lt 500 ]; then
+            [ "$elapsed" -gt 0 ] && log "GPU $GPU released its memory after ${elapsed}s"
+            return 0
+        fi
+        sleep 5
+        elapsed=$((elapsed + 5))
+    done
+    log "WARNING: GPU $GPU still holds ${used:-?} MiB after ${timeout}s; launching anyway"
+    return 0
+}
+
 # Starts a vLLM server in the background; prints only its PID.
 launch_vllm() {
     local model=$1 port=$2 mem=$3 logfile=$4
     log "Launching vLLM: model=$model port=$port gpu=$GPU mem=$mem"
     CUDA_VISIBLE_DEVICES=$GPU \
-    VLLM_USE_V1=0 \
-    VLLM_ATTENTION_BACKEND=XFORMERS \
         "$VLLM_PYTHON" -m vllm.entrypoints.openai.api_server \
         --model "$model" \
         --port "$port" \
@@ -139,6 +166,7 @@ serve_and_eval() {
         return 0
     fi
     kill_port "$port"
+    wait_for_gpu_free
     pid=$(launch_vllm "$name" "$port" "$mem" "$LOGS/vllm_${tag}.log")
     if wait_for_server "$port" "$tag" "$pid"; then
         for k in ${ks//,/ }; do

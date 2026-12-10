@@ -1,0 +1,10 @@
+model,source_k,protocol,f1,bleu1
+qwen2.5-1.5b,10,ours — upstream default (ref: “Not mentioned…”),38.84,35.49
+qwen2.5-1.5b,10,ours — paper protocol (ref: adversarial answer),58.92,54.54
+qwen2.5-1.5b,,"paper, as reported",46.00,43.26
+qwen2.5-3b,10,ours — upstream default (ref: “Not mentioned…”),69.96,67.04
+qwen2.5-3b,10,ours — paper protocol (ref: adversarial answer),33.44,31.15
+qwen2.5-3b,,"paper, as reported",27.91,25.15
+llama3.2-1b,10,ours — upstream default (ref: “Not mentioned…”),54.43,44.18
+llama3.2-1b,10,ours — paper protocol (ref: adversarial answer),40.60,33.35
+llama3.2-1b,,"paper, as reported",58.81,54.28
