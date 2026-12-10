@@ -5,7 +5,7 @@
 #
 # Why this script exists
 # ----------------------
-# The first k=50 run (results/raw/amem_qwen2.5-3b_k50.json, 2026-12-09) is not a
+# The first k=50 run (results/reproduction/raw/amem_qwen2.5-3b_k50.json, 2026-12-09) is not a
 # measurement: 1900 of 1986 answers came back empty and every category collapsed
 # to ~1% F1. The cause was --max-model-len 8192. vLLM logged the overflow 7600
 # times but A-Mem absorbs a failed completion into llm_failures and scores the
@@ -35,22 +35,22 @@
 # it costs roughly 3-5 h rather than the ~17 h a rebuild would take.
 #
 # Usage:
-#   experiments/run_qwen3b_k50.sh                 # archive the broken file, re-run
-#   MAX_LEN=24576 experiments/run_qwen3b_k50.sh   # tighter window
-#   GPU=1 PORT=30010 experiments/run_qwen3b_k50.sh
-#   FORCE=1 experiments/run_qwen3b_k50.sh         # archive even a healthy result
-#   DRY_RUN=1 experiments/run_qwen3b_k50.sh       # preflight checks only
+#   experiments/reproduction/run_qwen3b_k50.sh                 # archive the broken file, re-run
+#   MAX_LEN=24576 experiments/reproduction/run_qwen3b_k50.sh   # tighter window
+#   GPU=1 PORT=30010 experiments/reproduction/run_qwen3b_k50.sh
+#   FORCE=1 experiments/reproduction/run_qwen3b_k50.sh         # archive even a healthy result
+#   DRY_RUN=1 experiments/reproduction/run_qwen3b_k50.sh       # preflight checks only
 #
-# An existing result file is moved to results/raw/attic/, never deleted.
+# An existing result file is moved to results/reproduction/raw/attic/, never deleted.
 # =============================================================================
 set -euo pipefail
 
-REPO="$(cd "$(dirname "$0")/.." && pwd)"
+REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WORKDIR="$REPO/a_mem"
 AMEM_PYTHON="${AMEM_PYTHON:-$REPO/.venv/bin/python}"
 VLLM_PYTHON="${VLLM_PYTHON:-$REPO/.venv/bin/python}"
 DATASET="data/locomo10.json"
-RAW="$REPO/results/raw"
+RAW="$REPO/results/reproduction/raw"
 ATTIC="$RAW/attic"
 LOGS="$REPO/logs"
 
@@ -238,8 +238,8 @@ if [ -f "$OUT" ]; then
         log "WARNING: $OUT is still not a usable measurement"
     else
         log "Result looks healthy: $OUT"
-        "$AMEM_PYTHON" "$REPO/analysis/table1.py" || true
-        "$AMEM_PYTHON" "$REPO/plots/plot_table1.py" || true
+        "$AMEM_PYTHON" "$REPO/analysis/reproduction/table1.py" || true
+        "$AMEM_PYTHON" "$REPO/plots/reproduction/plot_table1.py" || true
     fi
 else
     log "WARNING: no result file was written (a killed run loses predictions but keeps its caches)"

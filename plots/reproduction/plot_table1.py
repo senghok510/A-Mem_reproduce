@@ -1,16 +1,16 @@
 """Plot our A-Mem Table 1 reproduction against the paper's reported numbers.
 
-Reads the same result files as analysis/table1.py and reuses its PAPER / PAPER_K
+Reads the same result files as analysis/reproduction/table1.py and reuses its PAPER / PAPER_K
 tables, so the two stay in step: a model appears here exactly when table1.py can
-print its row (every k in its Table 8 row must exist in results/raw/).
+print its row (every k in its Table 8 row must exist in results/reproduction/raw/).
 
-Writes to plots/:
+Writes to plots/reproduction/:
     table1_ours_vs_paper.png   grouped columns, ours vs paper, metric x model
     table1_delta.png           diverging bars, ours - paper
     table1_plotted.csv         every plotted value, with provenance and flags
 
 Usage:
-    python plots/plot_table1.py
+    python plots/reproduction/plot_table1.py
 """
 
 from __future__ import annotations
@@ -26,11 +26,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "analysis"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "analysis" / "reproduction"))
 import table1  # noqa: E402  (PAPER, PAPER_K, CATEGORIES, ours, RAW)
 
-OUT_DIR = ROOT / "plots"
+OUT_DIR = ROOT / "plots" / "reproduction"
 
 # A run whose answer-generation failed this often is not a measurement. The qwen2.5-3b
 # k=50 run hit it: every prompt exceeded --max-model-len 8192, so 1900/1986 answers

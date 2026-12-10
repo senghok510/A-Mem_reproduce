@@ -11,10 +11,14 @@ Reproduction of *A-Mem: Agentic Memory for LLM Agents* (Xu et al., 2025,
 | `baselines/full_context.py` | Full-context ("LoCoMo") baseline |
 | `experiments/configs/` | One config per run: model, k, seed |
 | `experiments/run_*.sh` | Scripts that run the configs |
+| `experiments/reproduction/` | Faithful reproduction runs (paper protocol, authors' code unchanged) |
 | `extension/` | Extension code |
 | `results/raw/` | Every prediction file (JSON) |
 | `results/tables/` | CSVs used in the report |
+| `results/reproduction/{raw,tables}/` | Reproduction predictions and Table 1 CSV |
 | `analysis/` | Notebooks and scripts that make figures |
+| `analysis/reproduction/` | Table 1 comparison against the paper |
+| `plots/reproduction/` | Table 1 figures (ours vs paper) |
 | `report/` | LaTeX source and PDF |
 | `docs/` | Paper notes |
 

@@ -1,7 +1,7 @@
 # Experiment flow: memory creation to Table 1
 
 How one A-Mem run works end to end, from the shell entry point to the numbers in
-`results/tables/table1_amem.csv`.
+`results/reproduction/tables/table1_amem.csv`.
 
 Diagrams are split by stage because a single graph of the whole pipeline is
 unreadable. Read them in order; each one names the functions it covers so you can
@@ -33,7 +33,7 @@ while the server is up, then shuts it down.
 
 ```mermaid
 flowchart TD
-    START["experiments/run_all_experiments.sh"] --> ENV["source .env<br/>HF_TOKEN, OPENAI_API_KEY"]
+    START["experiments/reproduction/run_all_experiments.sh"] --> ENV["source .env<br/>HF_TOKEN, OPENAI_API_KEY"]
     ENV --> OAI{"RUN_OPENAI=1<br/>and key set?"}
     OAI -->|yes| BG["background: gpt-4o-mini, gpt-4o<br/>k = 40, 50"]
     OAI -->|no| LOCAL
@@ -58,11 +58,11 @@ flowchart TD
     WAIT -->|server died| LOGFAIL["log error, skip model"]
     WAIT -->|ready| LOOP["for each k:<br/>run_eval"]
     LOOP --> EVAL["test_advanced_robust.py<br/>--backend vllm --retrieve_k k"]
-    EVAL --> OUT["results/raw/amem_TAG_kK.json"]
+    EVAL --> OUT["results/reproduction/raw/amem_TAG_kK.json"]
     OUT --> LOOP
     LOOP --> STOP["kill server, kill_port"]
-    STOP --> DONE["analysis/table1.py"]
-    DONE --> CSV["results/tables/table1_amem.csv"]
+    STOP --> DONE["analysis/reproduction/table1.py"]
+    DONE --> CSV["results/reproduction/tables/table1_amem.csv"]
 ```
 
 The **first `k` for a model pays the memory-construction cost; later `k` values reuse
@@ -94,8 +94,8 @@ flowchart LR
     NOTE --> P["llm_text_parsers.py<br/>prompts + tolerant parsers"]
     MS --> P
 
-    T --> JSON["results/raw/*.json"]
-    JSON --> TB["analysis/table1.py"]
+    T --> JSON["results/reproduction/raw/*.json"]
+    JSON --> TB["analysis/reproduction/table1.py"]
 ```
 
 `RobustLLMController` picks a backend from `--backend`: `openai`, `ollama`, `sglang`,
@@ -290,11 +290,11 @@ flowchart TD
     C5Q -->|no| AGG
     NM --> AGG["aggregate_metrics<br/>overall + per category"]
 
-    AGG --> JSON["results/raw/amem_TAG_kK.json<br/>aggregate_metrics, individual_results,<br/>llm_failures, cached_samples, seed"]
-    JSON --> T1["analysis/table1.py"]
+    AGG --> JSON["results/reproduction/raw/amem_TAG_kK.json<br/>aggregate_metrics, individual_results,<br/>llm_failures, cached_samples, seed"]
+    JSON --> T1["analysis/reproduction/table1.py"]
     T1 --> PICK["per category, read the run whose k<br/>matches PAPER_K for that model"]
     PICK --> CMP["compare F1 and BLEU-1<br/>against paper values, print diff"]
-    CMP --> CSV["results/tables/table1_amem.csv"]
+    CMP --> CSV["results/reproduction/tables/table1_amem.csv"]
 ```
 
 `table1.py` reads **one category from each k**, which is why a model is incomplete until
@@ -344,7 +344,7 @@ fixed cost of every run.
 
 | Concern | Location |
 |---|---|
-| Orchestration | [experiments/run_all_experiments.sh](../experiments/run_all_experiments.sh) |
+| Orchestration | [experiments/reproduction/run_all_experiments.sh](../experiments/reproduction/run_all_experiments.sh) |
 | Eval driver | [a_mem/test_advanced_robust.py](../a_mem/test_advanced_robust.py) `evaluate_dataset` |
 | Agent wrapper | `RobustAdvancedMemAgent` same file |
 | Memory system | [a_mem/memory_layer_robust.py](../a_mem/memory_layer_robust.py) `RobustAgenticMemorySystem` |
@@ -353,4 +353,4 @@ fixed cost of every run.
 | Retriever | [a_mem/memory_layer.py](../a_mem/memory_layer.py) `SimpleEmbeddingRetriever` |
 | Metrics | [a_mem/utils.py](../a_mem/utils.py) |
 | Dataset types | [a_mem/load_dataset.py](../a_mem/load_dataset.py) |
-| Table 1 | [analysis/table1.py](../analysis/table1.py) |
+| Table 1 | [analysis/reproduction/table1.py](../analysis/reproduction/table1.py) |

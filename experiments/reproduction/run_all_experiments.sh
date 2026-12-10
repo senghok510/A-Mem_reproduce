@@ -16,25 +16,25 @@
 #   - one GPU: models run one at a time (or two at once with PAIR=1)
 #   - --max-model-len 8192 (as in their run_k_sweep.sh): k=50 prompts can pass 4096
 #   - GPT-4 dropped (not in Table 1); OPENAI_MODELS can add it back
-#   - results go to results/raw/amem_<model>_k<k>.json; Table 1 printed at the end
+#   - results go to results/reproduction/raw/amem_<model>_k<k>.json; Table 1 printed at the end
 #   - fixed: a log line was captured into the server PID, so `kill` missed the server
 #
 # Usage:
-#   experiments/run_all_experiments.sh              # everything
-#   RUN_OPENAI=0 experiments/run_all_experiments.sh # local models only
-#   RUN_LOCAL=0  experiments/run_all_experiments.sh # GPT models only
-#   PAIR=1       experiments/run_all_experiments.sh # two vLLM servers share the GPU
+#   experiments/reproduction/run_all_experiments.sh              # everything
+#   RUN_OPENAI=0 experiments/reproduction/run_all_experiments.sh # local models only
+#   RUN_LOCAL=0  experiments/reproduction/run_all_experiments.sh # GPT models only
+#   PAIR=1       experiments/reproduction/run_all_experiments.sh # two vLLM servers share the GPU
 #
 # Finished result files are skipped, so rerunning resumes where it stopped.
 # =============================================================================
 set -euo pipefail
 
-REPO="$(cd "$(dirname "$0")/.." && pwd)"
+REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WORKDIR="$REPO/a_mem"
 AMEM_PYTHON="${AMEM_PYTHON:-$REPO/.venv/bin/python}"
 VLLM_PYTHON="${VLLM_PYTHON:-$REPO/.venv/bin/python}"
 DATASET="data/locomo10.json"
-RAW="$REPO/results/raw"
+RAW="$REPO/results/reproduction/raw"
 LOGS="$REPO/logs"
 
 GPU="${GPU:-0}"
@@ -232,4 +232,4 @@ if [ "${#OPENAI_PIDS[@]}" -gt 0 ]; then
 fi
 
 log "=== All runs done ==="
-"$AMEM_PYTHON" "$REPO/analysis/table1.py"
+"$AMEM_PYTHON" "$REPO/analysis/reproduction/table1.py"

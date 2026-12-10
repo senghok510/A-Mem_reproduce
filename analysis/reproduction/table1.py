@@ -1,22 +1,29 @@
 """Table 1 (A-Mem rows): our F1 / BLEU-1 next to the paper's, using the paper's k per category.
 
-Reads results/raw/amem_<model>_k<k>.json, picks each category from the run with the
+Reads results/reproduction/raw/amem_<model>_k<k>.json, picks each category from the run with the
 k that Table 8 of the paper uses, prints the comparison, and writes
-results/tables/table1_amem.csv. Models whose result files are missing are skipped.
+results/reproduction/tables/table1_amem.csv. Models whose result files are missing are skipped.
+
+Category 5 (Advers) follows the paper's protocol: answers are scored against the
+adversarial answer, which is what upstream's `--legacy_c5_reference` flag does. Runs made
+without that flag are rescored from their stored predictions with upstream's own metric
+code; the flag changes only the reference string, not the prompt or the prediction, so this
+gives the same numbers as re-running with it.
 
 Usage:
-    python analysis/table1.py
+    python analysis/reproduction/table1.py
 """
 
 from __future__ import annotations
 
 import csv
 import json
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-RAW = ROOT / "results" / "raw"
-OUT = ROOT / "results" / "tables" / "table1_amem.csv"
+ROOT = Path(__file__).resolve().parents[2]
+RAW = ROOT / "results" / "reproduction" / "raw"
+OUT = ROOT / "results" / "reproduction" / "tables" / "table1_amem.csv"
 
 CATEGORIES = ["MultiHop", "Temporal", "OpenDom", "SingleHop", "Advers"]  # LoCoMo categories 1..5
 
@@ -41,6 +48,38 @@ PAPER = {
 }
 
 
+ADVERS = 5  # LoCoMo category id
+
+
+def advers_paper_protocol(result: dict) -> tuple[float, float]:
+    """Category-5 (F1, BLEU-1), x100, scored against the adversarial answer as in the paper."""
+    if result.get("legacy_c5_reference"):
+        m = result["aggregate_metrics"][f"category_{ADVERS}"]
+        return m["f1"]["mean"] * 100, m["bleu1"]["mean"] * 100
+    sys.path.insert(0, str(ROOT / "a_mem"))
+    from utils import calculate_bleu_scores, simple_tokenize  # upstream's own metric code
+
+    f1s, bleus = [], []
+    for r in result["individual_results"]:
+        if r["category"] != ADVERS:
+            continue
+        pred = str(r.get("prediction") or "").strip()
+        ref = str(r.get("adversarial_answer") or "").strip()
+        if not pred or not ref:  # upstream's calculate_metrics returns all zeros here
+            f1s.append(0.0)
+            bleus.append(0.0)
+            continue
+        p, g = set(simple_tokenize(pred)), set(simple_tokenize(ref))
+        common = p & g
+        if not p or not g or not common:
+            f1s.append(0.0)
+        else:
+            prec, rec = len(common) / len(p), len(common) / len(g)
+            f1s.append(2 * prec * rec / (prec + rec))
+        bleus.append(calculate_bleu_scores(pred, ref)["bleu1"])
+    return 100 * sum(f1s) / len(f1s), 100 * sum(bleus) / len(bleus)
+
+
 def ours(model: str) -> list[tuple[float, float]] | None:
     """Our (F1, BLEU-1) per category, x100, or None if a needed run is missing."""
     row = []
@@ -48,7 +87,11 @@ def ours(model: str) -> list[tuple[float, float]] | None:
         path = RAW / f"amem_{model}_k{k}.json"
         if not path.exists():
             return None
-        m = json.loads(path.read_text())["aggregate_metrics"][f"category_{cat}"]
+        result = json.loads(path.read_text())
+        if cat == ADVERS:
+            row.append(advers_paper_protocol(result))
+            continue
+        m = result["aggregate_metrics"][f"category_{cat}"]
         row.append((m["f1"]["mean"] * 100, m["bleu1"]["mean"] * 100))
     return row
 

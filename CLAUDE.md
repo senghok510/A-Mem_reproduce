@@ -14,6 +14,11 @@ generated caches, logs and `__pycache__` differ). Keeping it pristine is what ma
 comparable to the paper. Put changes in `extension/` or `baselines/`, and harness changes in
 `experiments/`.
 
+**Faithful-reproduction work lives in `reproduction/` subfolders:** `experiments/reproduction/`,
+`analysis/reproduction/`, `results/reproduction/{raw,tables}/`, `plots/reproduction/`. These follow the
+paper's protocol with no changes or improvements. Anything beyond that (side analyses such as
+`plots/advers_protocol.png`, baselines, the extension) goes outside those subfolders.
+
 `baselines/full_context.py`, `extension/`, and `experiments/run_example.sh` are stubs
 (`NotImplementedError` / TODO). The README's "Reproducing each table" table is also still a TODO.
 
@@ -41,24 +46,24 @@ gated `meta-llama/Llama-3.2-*` weights (accept Meta's licence on HF first, or st
 
 ```bash
 # Full Table 1 sweep: 4 local models via vLLM, one GPU, serial. Resumable.
-experiments/run_all_experiments.sh
-RUN_OPENAI=0 experiments/run_all_experiments.sh   # skip GPT rows
-RUN_LOCAL=0  experiments/run_all_experiments.sh   # GPT rows only
-PAIR=1       experiments/run_all_experiments.sh   # two vLLM servers share the GPU
-GPU=1 PORT_A=30010 experiments/run_all_experiments.sh
+experiments/reproduction/run_all_experiments.sh
+RUN_OPENAI=0 experiments/reproduction/run_all_experiments.sh   # skip GPT rows
+RUN_LOCAL=0  experiments/reproduction/run_all_experiments.sh   # GPT rows only
+PAIR=1       experiments/reproduction/run_all_experiments.sh   # two vLLM servers share the GPU
+GPU=1 PORT_A=30010 experiments/reproduction/run_all_experiments.sh
 
 # One evaluation, by hand (what the script invokes per model/k)
 cd a_mem && python test_advanced_robust.py \
     --backend vllm --model meta-llama/Llama-3.2-1B-Instruct \
-    --dataset data/locomo10.json --output ../results/raw/amem_llama3.2-1b_k10.json \
+    --dataset data/locomo10.json --output ../results/reproduction/raw/amem_llama3.2-1b_k10.json \
     --retrieve_k 10 --seed 42 --sglang_port 30000
 
 # API-backed sweep over k (no vLLM server; still loads the embedding model locally)
-MODEL=gpt-4o-mini KS="10 50" experiments/run_amem.sh
+MODEL=gpt-4o-mini KS="10 50" experiments/reproduction/run_amem.sh
 
 # Analysis
-python analysis/table1.py                              # ours vs paper, writes results/tables/table1_amem.csv
-python analysis/summarize.py results/raw/amem_*_k*.json  # F1/BLEU-1 per category, one row per file
+python analysis/reproduction/table1.py                              # ours vs paper, writes results/reproduction/tables/table1_amem.csv
+python analysis/summarize.py results/reproduction/raw/amem_*_k*.json  # F1/BLEU-1 per category, one row per file
 ```
 
 There is **no test suite** — no `def test_` exists anywhere. Do not run bare `pytest`: it collects
@@ -150,9 +155,12 @@ LoCoMo categories: 1 MultiHop (282 q), 2 Temporal (321), 3 OpenDom (96), 4 Singl
 - **The Advers column is not comparable to the paper by default.** `legacy_c5_reference` defaults to
   `False`, scoring category 5 against `"Not mentioned in the conversation"`. The paper scored against
   the *adversarial* answer, so a correctly-refusing model scores near 0 there. This is upstream's own
-  default and its docstring says so. Pass `--legacy_c5_reference` for an apples-to-apples number, and
-  state which protocol any reported Advers figure uses.
-- **`analysis/table1.py` does not average over k.** `PAPER_K` selects a different k per category from
+  default and its docstring says so. **This reproduction follows the paper's protocol:**
+  `analysis/reproduction/table1.py` scores Advers against the adversarial answer, rescoring runs made without
+  `--legacy_c5_reference` from their stored predictions (the flag changes only the reference string,
+  not the prompt or prediction, so this equals re-running with it). The raw `aggregate_metrics`
+  category 5 in those JSONs is still upstream's default, so don't read Advers from them directly.
+- **`analysis/reproduction/table1.py` does not average over k.** `PAPER_K` selects a different k per category from
   the paper's Table 8 (e.g. `llama3.2-3b` is `[10, 20, 10, 10, 10]`, so k=20 supplies only Temporal).
   `ours()` returns `None` if any required `amem_<model>_k<k>.json` is missing, so a model is skipped
   silently until every k in its row exists.
@@ -161,7 +169,7 @@ LoCoMo categories: 1 MultiHop (282 q), 2 Temporal (321), 3 OpenDom (96), 4 Singl
   many failures otherwise reads as a clean low score. `max_tokens=1000` truncations (vLLM
   `finished_reason="length"`) are likewise silent.
 - **vLLM 0.34 is V1-only.** `VLLM_USE_V1` and the XFORMERS attention backend were removed, so
-  `experiments/run_all_experiments.sh` cannot be a copy of `a_mem/run_all_experiments.sh`, which sets
+  `experiments/reproduction/run_all_experiments.sh` cannot be a copy of `a_mem/run_all_experiments.sh`, which sets
   both. That script also hardcodes the authors' 8-GPU cluster paths; the `experiments/` version
   parameterises paths/GPU/ports, uses one `.venv` for both A-Mem and vLLM, and waits for the GPU to
   release memory between models (vLLM's profiler aborts if free memory grows mid-measurement).

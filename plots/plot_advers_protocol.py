@@ -13,7 +13,7 @@ Both numbers are computed here from the same stored predictions -- no re-inferen
 using upstream's own metric functions, so the only thing that changes between the two
 bars is which string is used as the reference.
 
-Reads : results/raw/amem_<model>_k<k>.json   (needs `individual_results`)
+Reads : results/reproduction/raw/amem_<model>_k<k>.json   (needs `individual_results`)
 Writes: plots/advers_protocol.png
         plots/advers_protocol.csv
 
@@ -34,7 +34,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "analysis"))
+sys.path.insert(0, str(ROOT / "analysis" / "reproduction"))
 sys.path.insert(0, str(ROOT / "a_mem"))
 import table1  # noqa: E402  (PAPER, PAPER_K, RAW)
 from utils import calculate_bleu_scores, simple_tokenize  # noqa: E402  (upstream's own)
@@ -91,7 +91,7 @@ def rescore(model: str) -> tuple[tuple[float, float], tuple[float, float]]:
 def main() -> None:
     models = [m for m in table1.PAPER_K if (table1.RAW / f"amem_{m}_k{table1.PAPER_K[m][ADVERS - 1]}.json").exists()]
     if not models:
-        print("No result files with an Advers row found in results/raw/.")
+        print("No result files with an Advers row found in results/reproduction/raw/.")
         return
     print("Rescoring category 5 for:", ", ".join(models))
 
