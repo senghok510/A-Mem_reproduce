@@ -12,3 +12,4 @@ report/*.log
 report/*.out
 logs/
 results/reproduction/
+data/ect_qa/
