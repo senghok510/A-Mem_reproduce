@@ -434,6 +434,19 @@ def verify_no_temporal_leakage(
 # ---------------------------------------------------------------------------
 
 
+def _is_vllm_serving_model(port: int, model: str) -> bool:
+    """Return True if a vLLM server on `port` is already serving `model`."""
+    try:
+        with urlopen(f"http://127.0.0.1:{port}/v1/models", timeout=2) as resp:
+            if resp.status != 200:
+                return False
+            payload = json.loads(resp.read().decode("utf-8"))
+        served = {item.get("id") for item in payload.get("data", [])}
+        return model in served
+    except Exception:
+        return False
+
+
 def start_vllm_server(
     model: str,
     port: int = 30000,
@@ -442,8 +455,16 @@ def start_vllm_server(
     dtype: str = "float16",
     log_path: Optional[Path] = None,
     timeout_seconds: int = 300,
-) -> subprocess.Popen:
-    """Launch a local vLLM OpenAI-compatible server and wait until ready."""
+) -> Optional[subprocess.Popen]:
+    """Launch a local vLLM OpenAI-compatible server and wait until ready.
+
+    If `port` is already serving `model` (e.g., when re-running a notebook cell),
+    reuses the existing server and returns `None`.
+    """
+    if _is_vllm_serving_model(port, model):
+        print(f"Reusing already-running vLLM server for {model} on port {port}.")
+        return None
+
     log_file = (
         open(log_path, "w", encoding="utf-8") if log_path is not None else subprocess.DEVNULL
     )
@@ -495,18 +516,27 @@ def start_vllm_server(
     raise TimeoutError(f"vLLM server did not become ready within {timeout_seconds}s")
 
 
-def stop_vllm_server(proc: Optional[subprocess.Popen]) -> None:
+def stop_vllm_server(
+    proc: Optional[subprocess.Popen],
+    port: Optional[int] = None,
+) -> None:
     """Terminate the vLLM server process group so GPU VRAM is released."""
-    if proc is None or proc.poll() is not None:
-        return
-    try:
-        os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
-        proc.wait(timeout=15)
-    except Exception:
+    if proc is not None and proc.poll() is None:
         try:
-            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+            proc.wait(timeout=15)
         except Exception:
-            proc.kill()
+            try:
+                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            except Exception:
+                proc.kill()
+        return
+
+    if port is not None:
+        subprocess.run(
+            ["pkill", "-f", f"vllm.entrypoints.openai.api_server.*--port {port}"],
+            check=False,
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -740,16 +770,42 @@ def run_resumable_qa(
     pooled: bool = False,
     temperature: float = 0.0,
     save_every: int = 10,
+    retry_empty: bool = True,
 ) -> List[Dict[str, Any]]:
-    """Run QA with per-question resume support persisted to Google Drive."""
+    """Run QA with per-question resume support persisted to Google Drive.
+
+    When `retry_empty=True`, previously saved rows with empty predictions
+    (e.g., from a context-length HTTP 400 failure) are automatically retried.
+    """
     ensure_amem_on_path(repo_root)
 
     existing: Dict[str, Dict[str, Any]] = {}
     if output_path.exists():
         with open(output_path, "r", encoding="utf-8") as handle:
             saved = json.load(handle)
-        existing = {row["question_id"]: row for row in saved}
-        print(f"[resume QA] Loaded {len(existing)}/{len(questions)} saved predictions.")
+        if retry_empty:
+            existing = {
+                row["question_id"]: row
+                for row in saved
+                if str(row.get("prediction", "")).strip()
+            }
+            skipped_empty = len(saved) - len(existing)
+            if skipped_empty:
+                print(
+                    f"[resume QA] Retrying {skipped_empty} previously empty "
+                    f"predictions; keeping {len(existing)} valid rows."
+                )
+            else:
+                print(
+                    f"[resume QA] Loaded {len(existing)}/{len(questions)} "
+                    "saved predictions."
+                )
+        else:
+            existing = {row["question_id"]: row for row in saved}
+            print(
+                f"[resume QA] Loaded {len(existing)}/{len(questions)} "
+                "saved predictions."
+            )
 
     pooled_agent = None
     if pooled or any(len(q.evidence_companies) != 1 for q in questions):
@@ -885,3 +941,157 @@ def evaluate_predictions(
         "by_reasoning_type": {k: _mean_dict(v) for k, v in sorted(by_rtype.items())},
         "scored_predictions": scored_rows,
     }
+
+
+# ---------------------------------------------------------------------------
+# Plotting (styled to match plots/reproduction/plot_table1.py)
+# ---------------------------------------------------------------------------
+
+_QTYPE_LABELS: Dict[str, str] = {
+    "multi-time query": "Multi-Time",
+    "relative-time query": "Relative-Time",
+    "single-time query|multi-keywords": "Single-Time\n(Keywords)",
+    "single-time query|multi-companies": "Single-Time\n(Companies)",
+}
+
+_RTYPE_LABELS: Dict[str, str] = {
+    "comparison": "Comparison",
+    "enumeration": "Enumeration",
+    "unanswerable|out-of-scope": "Unanswerable\n(Out-of-Scope)",
+    "unanswerable|nonfact": "Unanswerable\n(Non-Fact)",
+}
+
+
+def plot_ect_qa_f1_bleu1(
+    stage1_eval: Dict[str, Any],
+    stage2_eval: Dict[str, Any],
+    model_label: str,
+    output_path: Path,
+) -> Path:
+    """Plot F1 and BLEU-1 (x100) by category, matching `table1_ours_vs_paper.png`."""
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Patch
+
+    stage1_color = "#257de0"  # blue (matches plot_table1.py OURS)
+    stage2_color = "#f47230"  # orange (matches plot_table1.py PAPER)
+    surface = "#ffffff"
+    text_1 = "#191919"
+    text_2 = "#666666"
+    grid = "#e8e8e8"
+    axis_color = "#cccccc"
+
+    qtype_keys = sorted(
+        set(stage1_eval["by_question_type"]) | set(stage2_eval["by_question_type"])
+    )
+    rtype_keys = sorted(
+        set(stage1_eval["by_reasoning_type"]) | set(stage2_eval["by_reasoning_type"])
+    )
+    panels = [
+        ("By Question Type", "by_question_type", qtype_keys, _QTYPE_LABELS),
+        ("By Reasoning Type", "by_reasoning_type", rtype_keys, _RTYPE_LABELS),
+    ]
+    metrics = [("F1", "f1"), ("BLEU-1", "bleu1")]
+
+    fig, axes = plt.subplots(
+        len(metrics),
+        len(panels),
+        figsize=(11.0, 7.0),
+        squeeze=False,
+        facecolor=surface,
+    )
+    width = 0.36
+
+    for r, (metric_label, metric_key) in enumerate(metrics):
+        row_vals = []
+        for _, bucket_key, keys, _ in panels:
+            for ev in (stage1_eval, stage2_eval):
+                for k in keys:
+                    row_vals.append(ev[bucket_key].get(k, {}).get(metric_key, 0.0) * 100)
+        row_max = max(max(row_vals, default=0.0), 10.0)
+
+        for c, (panel_title, bucket_key, keys, label_map) in enumerate(panels):
+            ax = axes[r][c]
+            ax.set_facecolor(surface)
+            ax.yaxis.grid(True, color=grid, linewidth=0.8)
+            ax.set_axisbelow(True)
+            ax.xaxis.grid(False)
+            for side in ("top", "right"):
+                ax.spines[side].set_visible(False)
+            for side in ("left", "bottom"):
+                ax.spines[side].set_color(axis_color)
+                ax.spines[side].set_linewidth(0.8)
+            ax.tick_params(colors=text_2, labelsize=9, length=0)
+
+            xs = list(range(len(keys)))
+            s1_vals = [
+                stage1_eval[bucket_key].get(k, {}).get(metric_key, 0.0) * 100
+                for k in keys
+            ]
+            s2_vals = [
+                stage2_eval[bucket_key].get(k, {}).get(metric_key, 0.0) * 100
+                for k in keys
+            ]
+
+            bars1 = ax.bar(
+                [x - width / 2 - 0.01 for x in xs],
+                s1_vals,
+                width,
+                color=stage1_color,
+                linewidth=0,
+                zorder=3,
+            )
+            bars2 = ax.bar(
+                [x + width / 2 + 0.01 for x in xs],
+                s2_vals,
+                width,
+                color=stage2_color,
+                linewidth=0,
+                zorder=3,
+            )
+
+            for bar in (*bars1, *bars2):
+                h = bar.get_height()
+                ax.annotate(
+                    f"{h:.1f}",
+                    xy=(bar.get_x() + bar.get_width() / 2, h),
+                    xytext=(0, 3),
+                    textcoords="offset points",
+                    ha="center",
+                    va="bottom",
+                    fontsize=7.5,
+                    color=text_2,
+                )
+
+            ax.set_xticks(xs)
+            ax.set_xticklabels([label_map.get(k, k) for k in keys], fontsize=8.5)
+            ax.set_ylim(0, min(112.0, row_max * 1.18))
+            if c == 0:
+                ax.set_ylabel(metric_label, fontsize=10, color=text_1)
+            if r == 0:
+                ax.set_title(panel_title, fontsize=11, color=text_1, pad=10)
+
+    fig.legend(
+        handles=[
+            Patch(facecolor=stage1_color, label="Stage 1 (2020-2023)"),
+            Patch(facecolor=stage2_color, label="Stage 2 (+2024)"),
+        ],
+        loc="upper right",
+        bbox_to_anchor=(0.99, 0.985),
+        frameon=False,
+        fontsize=9,
+        labelcolor=text_2,
+        ncols=2,
+    )
+    fig.suptitle(
+        f"A-Mem on ECT-QA ({model_label}): F1 and BLEU-1 by category",
+        fontsize=13,
+        color=text_1,
+        x=0.015,
+        ha="left",
+        y=0.975,
+    )
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output_path, dpi=200, facecolor=surface)
+    plt.close(fig)
+    return output_path
