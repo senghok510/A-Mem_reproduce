@@ -429,16 +429,36 @@ def score_qa_prediction(
 # ---------------------------------------------------------------------------
 
 
-def _is_vllm_serving_model(port: int, model: str) -> bool:
-    """Return True if a vLLM server on `port` is already serving `model`."""
+def get_vllm_server_info(port: int) -> Dict[str, Optional[int]]:
+    """Return `{model_id: max_model_len}` from a running vLLM server, or `{}`."""
     try:
         with urlopen(f"http://127.0.0.1:{port}/v1/models", timeout=2) as resp:
             if resp.status != 200:
-                return False
+                return {}
             payload = json.loads(resp.read().decode("utf-8"))
-        return model in {item.get("id") for item in payload.get("data", [])}
+        return {
+            item["id"]: item.get("max_model_len")
+            for item in payload.get("data", [])
+            if "id" in item
+        }
     except Exception:
+        return {}
+
+
+def _is_vllm_serving_model(
+    port: int,
+    model: str,
+    min_model_len: Optional[int] = None,
+) -> bool:
+    """Return True if vLLM on `port` serves `model` with at least `min_model_len`."""
+    served = get_vllm_server_info(port)
+    if model not in served:
         return False
+    if min_model_len is not None:
+        live_len = served[model]
+        if live_len is not None and int(live_len) < min_model_len:
+            return False
+    return True
 
 
 def start_vllm_server(
@@ -451,9 +471,22 @@ def start_vllm_server(
     timeout_seconds: int = 300,
 ) -> Optional[subprocess.Popen]:
     """Start a local vLLM OpenAI-compatible server and wait until ready."""
-    if _is_vllm_serving_model(port, model):
-        print(f"Reusing already-running vLLM server for {model} on port {port}.")
+    if _is_vllm_serving_model(port, model, min_model_len=max_model_len):
+        live_len = get_vllm_server_info(port).get(model)
+        print(
+            f"Reusing already-running vLLM server for {model} on port {port} "
+            f"(max_model_len={live_len})."
+        )
         return None
+
+    # Stop any stale server on the same port (e.g. with a smaller max_model_len).
+    if get_vllm_server_info(port):
+        print(
+            f"Restarting vLLM server on port {port} to match model={model} "
+            f"and max_model_len={max_model_len}."
+        )
+        stop_vllm_server(None, port=port)
+        time.sleep(3)
 
     log_handle = (
         open(log_path, "w", encoding="utf-8") if log_path is not None else None
@@ -679,6 +712,55 @@ def load_or_build_sample_memory(
 # ---------------------------------------------------------------------------
 
 
+def truncate_context_to_budget(
+    raw_context: str,
+    build_prompt_fn: Callable[[str], str],
+    token_counter: Callable[[str], int],
+    max_input_tokens: int,
+) -> Tuple[str, str, int, bool]:
+    """Ensure the formatted QA prompt fits within `max_input_tokens`.
+
+    Drops trailing (lowest-ranked) memory lines via binary search only when the
+    prompt exceeds the model's context budget, avoiding HTTP 400 failures.
+
+    Returns:
+        Tuple `(context, user_prompt, input_tokens, was_truncated)`.
+    """
+    prompt = build_prompt_fn(raw_context)
+    n_tokens = int(token_counter(prompt))
+    if n_tokens <= max_input_tokens:
+        return raw_context, prompt, n_tokens, False
+
+    lines = raw_context.splitlines(keepends=True)
+    lo, hi = 0, len(lines)
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        candidate_prompt = build_prompt_fn("".join(lines[:mid]))
+        if int(token_counter(candidate_prompt)) <= max_input_tokens:
+            lo = mid
+        else:
+            hi = mid - 1
+
+    trimmed_context = "".join(lines[:lo])
+    trimmed_prompt = build_prompt_fn(trimmed_context)
+    trimmed_tokens = int(token_counter(trimmed_prompt))
+
+    # Fallback if even a single memory line exceeded the budget.
+    if trimmed_tokens > max_input_tokens and raw_context:
+        lo_c, hi_c = 0, len(raw_context)
+        while lo_c < hi_c:
+            mid = (lo_c + hi_c + 1) // 2
+            if int(token_counter(build_prompt_fn(raw_context[:mid]))) <= max_input_tokens:
+                lo_c = mid
+            else:
+                hi_c = mid - 1
+        trimmed_context = raw_context[:lo_c]
+        trimmed_prompt = build_prompt_fn(trimmed_context)
+        trimmed_tokens = int(token_counter(trimmed_prompt))
+
+    return trimmed_context, trimmed_prompt, trimmed_tokens, True
+
+
 def answer_question_with_config(
     repo_root: Path,
     agent: Any,
@@ -691,6 +773,7 @@ def answer_question_with_config(
     temperature_c5: float = 0.5,
     legacy_c5_reference: bool = False,
     full_metrics: bool = False,
+    max_input_tokens: Optional[int] = None,
 ) -> Dict[str, Any]:
     """Answer one LoCoMo QA item under `config` and collect all evaluation metrics."""
     ensure_amem_on_path(repo_root)
@@ -713,17 +796,48 @@ def answer_question_with_config(
 
     # 3. Category-specific prompt construction (identical to RobustAdvancedMemAgent)
     rng = random.Random(f"{seed}:{sample_idx}:{qa_idx}")
-    user_prompt, temperature = build_qa_prompt(
+    # Preserve deterministic option order if context truncation re-builds the prompt.
+    c5_rng_state = rng.getstate()
+
+    def _build_prompt(ctx: str) -> str:
+        rng.setstate(c5_rng_state)
+        prompt_text, _ = build_qa_prompt(
+            question=qa.question,
+            category=int(qa.category),
+            answer=qa.final_answer,
+            context=ctx,
+            temperature_c5=temperature_c5,
+            rng=rng,
+        )
+        return prompt_text
+
+    _, temperature = build_qa_prompt(
         question=qa.question,
         category=int(qa.category),
         answer=qa.final_answer,
-        context=raw_context,
+        context="",
         temperature_c5=temperature_c5,
         rng=rng,
     )
+    untruncated_prompt = _build_prompt(raw_context)
+    untruncated_input_tokens = int(token_counter(untruncated_prompt))
 
-    input_tokens = int(token_counter(user_prompt))
-    context_tokens = int(token_counter(raw_context))
+    if max_input_tokens is not None and untruncated_input_tokens > max_input_tokens:
+        used_context, user_prompt, input_tokens, context_truncated = (
+            truncate_context_to_budget(
+                raw_context=raw_context,
+                build_prompt_fn=_build_prompt,
+                token_counter=token_counter,
+                max_input_tokens=max_input_tokens,
+            )
+        )
+    else:
+        used_context = raw_context
+        user_prompt = untruncated_prompt
+        input_tokens = untruncated_input_tokens
+        context_truncated = False
+
+    context_tokens = int(token_counter(used_context))
 
     # 4. LLM answer generation
     t_llm_start = time.perf_counter()
@@ -764,7 +878,9 @@ def answer_question_with_config(
         "k_raw": int(retrieval["k_raw"]),
         "expanded_memories": int(retrieval["expanded_memories"]),
         "input_tokens": input_tokens,
+        "untruncated_input_tokens": untruncated_input_tokens,
         "context_tokens": context_tokens,
+        "context_truncated": context_truncated,
         "latency_s": round(total_latency_s, 6),
         "retrieval_latency_s": round(float(retrieval["retrieval_latency_s"]), 6),
         "llm_latency_s": round(llm_latency_s, 6),
@@ -773,17 +889,30 @@ def answer_question_with_config(
     }
 
 
-def _load_checkpoint_rows(path: Path) -> Dict[Tuple[int, int], Dict[str, Any]]:
-    """Load previously saved per-question rows keyed by `(sample_id, qa_idx)`."""
+def _load_checkpoint_rows(
+    path: Path,
+    retry_errors: bool = True,
+) -> Dict[Tuple[int, int], Dict[str, Any]]:
+    """Load previously saved per-question rows keyed by `(sample_id, qa_idx)`.
+
+    When `retry_errors=True`, rows that previously failed with `llm_error` are
+    omitted so resuming re-evaluates only those questions.
+    """
     if not path.exists():
         return {}
     with open(path, "r", encoding="utf-8") as handle:
         data = json.load(handle)
     rows = data.get("individual_results", data) if isinstance(data, dict) else data
     loaded: Dict[Tuple[int, int], Dict[str, Any]] = {}
+    dropped_errors = 0
     for row in rows:
+        if retry_errors and row.get("llm_error"):
+            dropped_errors += 1
+            continue
         key = (int(row["sample_id"]), int(row["qa_idx"]))
         loaded[key] = row
+    if dropped_errors:
+        print(f"[resume] {path.name}: retrying {dropped_errors} previously failed questions.")
     return loaded
 
 
@@ -815,6 +944,7 @@ def _summarize_rows(rows: Sequence[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]
             "max_k": max(ks),
             "avg_input_tokens": statistics.mean(toks),
             "avg_latency_s": statistics.mean(lats),
+            "truncated_contexts": sum(1 for r in subset if r.get("context_truncated")),
             "answer_failures": sum(1 for r in subset if r.get("llm_error")),
         }
         if adv:
@@ -894,6 +1024,8 @@ def run_adaptive_k_experiments(
     fallback_cache_dirs: Sequence[Path] = (),
     checkpoint_every_turns: int = 50,
     save_every_questions: int = 10,
+    max_input_tokens: Optional[int] = None,
+    retry_errors: bool = True,
 ) -> Dict[str, Dict[str, Any]]:
     """Run all retrieval configurations on LoCoMo with full checkpoint/resume.
 
@@ -935,10 +1067,23 @@ def run_adaptive_k_experiments(
     }
     rows_by_cfg: Dict[str, Dict[Tuple[int, int], Dict[str, Any]]] = {}
     for cfg in configs:
-        existing = _load_checkpoint_rows(result_paths[cfg.name])
+        existing = _load_checkpoint_rows(
+            result_paths[cfg.name], retry_errors=retry_errors
+        )
         rows_by_cfg[cfg.name] = existing
         if existing:
             print(f"[resume] {cfg.name}: loaded {len(existing)} completed questions.")
+
+    # Auto-detect live vLLM max_model_len so oversized Adaptive-k prompts stay
+    # within the server context budget (reserving 1000 output + ~150 template tokens).
+    if max_input_tokens is None and backend == "vllm":
+        live_len = get_vllm_server_info(sglang_port).get(model)
+        if live_len is not None and int(live_len) > 1200:
+            max_input_tokens = int(live_len) - 1150
+            print(
+                f"Detected vLLM max_model_len={live_len}; "
+                f"capping QA prompt input at {max_input_tokens} tokens."
+            )
 
     token_counter = make_token_counter(model)
     agent: Optional[Any] = None
@@ -1009,6 +1154,7 @@ def run_adaptive_k_experiments(
                     temperature_c5=temperature_c5,
                     legacy_c5_reference=legacy_c5_reference,
                     full_metrics=full_metrics,
+                    max_input_tokens=max_input_tokens,
                 )
                 existing[(sample_idx, qa_idx)] = row
 
