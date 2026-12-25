@@ -464,7 +464,7 @@ def _is_vllm_serving_model(
 def start_vllm_server(
     model: str,
     port: int = 30000,
-    max_model_len: int = 32768,
+    max_model_len: int = 8192,
     gpu_memory_utilization: float = 0.75,
     dtype: str = "float16",
     log_path: Optional[Path] = None,
@@ -1075,11 +1075,20 @@ def run_adaptive_k_experiments(
             print(f"[resume] {cfg.name}: loaded {len(existing)} completed questions.")
 
     # Auto-detect live vLLM max_model_len so oversized Adaptive-k prompts stay
-    # within the server context budget (reserving 1000 output + ~150 template tokens).
-    if max_input_tokens is None and backend == "vllm":
+    # within both the server context budget and any caller-specified cap
+    # (reserving 1000 output + ~150 template tokens).
+    if backend == "vllm":
         live_len = get_vllm_server_info(sglang_port).get(model)
-        if live_len is not None and int(live_len) > 1200:
-            max_input_tokens = int(live_len) - 1150
+        server_budget = (
+            int(live_len) - 1150
+            if live_len is not None and int(live_len) > 1200
+            else None
+        )
+        if max_input_tokens is None:
+            max_input_tokens = server_budget
+        elif server_budget is not None:
+            max_input_tokens = min(max_input_tokens, server_budget)
+        if max_input_tokens is not None:
             print(
                 f"Detected vLLM max_model_len={live_len}; "
                 f"capping QA prompt input at {max_input_tokens} tokens."
