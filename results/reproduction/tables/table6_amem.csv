@@ -1,0 +1,7 @@
+model,source,MultiHop_meteor,MultiHop_sbert,Temporal_meteor,Temporal_sbert,OpenDom_meteor,OpenDom_sbert,SingleHop_meteor,SingleHop_sbert,Advers_meteor,Advers_sbert
+qwen2.5-1.5b,ours,9.72,42.35,10.13,55.66,6.49,39.17,24.77,43.8,54.33,64.53
+qwen2.5-1.5b,paper,9.49,43.49,11.92,61.65,9.11,42.58,19.69,41.93,40.64,52.44
+qwen2.5-3b,ours,10.86,47.01,10.38,61.63,,,25.09,46.14,33.12,39.29
+qwen2.5-3b,paper,6.25,33.72,14.04,62.54,6.56,30.6,15.98,33.98,27.36,33.72
+llama3.2-1b,ours,9.55,41.12,4.39,46.53,6.2,39.14,20.2,43.22,34.38,46.0
+llama3.2-1b,paper,9.01,45.16,7.5,54.79,8.3,43.42,22.46,47.07,53.72,68.0

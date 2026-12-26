@@ -22,7 +22,7 @@ can and cannot claim. Scores are percentages; differences are ours minus the pap
 | Repeats | One run per setting |
 | Not run | Llama-3.2-3B (compute time), GPT-4o-mini, GPT-4o, and all baselines |
 
-Full settings: `experiments/configs/table1.yaml` and `table5.yaml`.
+Full settings: `experiments/configs/table1.yaml`, `table5.yaml` and `table6.yaml`.
 
 ## 3. Results
 
@@ -62,6 +62,29 @@ the metric. They are not independent evidence. The pattern is broadly the same a
 Figure: `plots/table5/table5_ours_vs_paper.png`. It leaves out Qwen2.5-3B. **Say so in the caption**,
 because that model has some of the largest gaps.
 
+### Table 6: METEOR / SBERT similarity
+
+Again the **same answers scored with other metrics**, not independent evidence. METEOR also matches word
+stems and synonyms. SBERT compares meaning, so it can credit a correct answer that is worded differently.
+
+| Model | | MultiHop | Temporal | OpenDom | SingleHop | Advers |
+|---|---|---|---|---|---|---|
+| Qwen2.5-1.5B | ours | 9.72 / 42.35 | 10.13 / 55.66 | 6.49 / 39.17 | 24.77 / 43.80 | 54.33 / 64.53 |
+| | paper | 9.49 / 43.49 | 11.92 / 61.65 | 9.11 / 42.58 | 19.69 / 41.93 | 40.64 / 52.44 |
+| Qwen2.5-3B | ours | 10.86 / 47.01 | 10.38 / 61.63 | n/a | 25.09 / 46.14 | 33.12 / 39.29 |
+| | paper | 6.25 / 33.72 | 14.04 / 62.54 | 6.56 / 30.60 | 15.98 / 33.98 | 27.36 / 33.72 |
+| Llama-3.2-1B | ours | 9.55 / 41.12 | 4.39 / 46.53 | 6.20 / 39.14 | 20.20 / 43.22 | 34.38 / 46.00 |
+| | paper | 9.01 / 45.16 | 7.50 / 54.79 | 8.30 / 43.42 | 22.46 / 47.07 | 53.72 / 68.00 |
+
+- As in Table 1, Adversarial is the largest gap for Qwen2.5-1.5B and Llama-3.2-1B, and Qwen2.5-3B is well
+  above the paper on MultiHop and SingleHop.
+- Llama-3.2-1B is below the paper on SBERT in every category: about 4 points on MultiHop, OpenDom and
+  SingleHop, 8 on Temporal and 22 on Adversarial.
+- **SBERT is not accuracy.** A wrong answer on the same topic, such as a wrong date, can still score well.
+
+Figure: `plots/table6/table6_ours_vs_paper.png`. It also leaves out Qwen2.5-3B, so the caption needs the
+same note.
+
 ## 4. Findings
 
 1. **Most scores reproduce approximately.** Outside Adversarial, 10 of 12 F1 scores are within about
@@ -72,7 +95,10 @@ because that model has some of the largest gaps.
    scores beat every baseline the paper reports for all three models. On OpenDom that is true only for
    Qwen2.5-3B. We did not rerun the baselines, so this compares our runs with the paper's numbers.
 4. **The Adversarial score measures being misled, not answer quality** (section 6).
-5. **k=50 needs a large context window.** With 8,192 tokens, 1,900 of 1,986 answers came back empty and
+5. **The main gaps appear under all six metrics** (F1, BLEU-1, ROUGE-2, ROUGE-L, METEOR, SBERT).
+   Adversarial is always the largest gap for Qwen2.5-1.5B and Llama-3.2-1B. For Qwen2.5-3B, SingleHop is
+   the largest under every metric except SBERT, where MultiHop is slightly larger.
+6. **k=50 needs a large context window.** With 8,192 tokens, 1,900 of 1,986 answers came back empty and
    scored near zero without the run stopping. Retrieved context averaged about 11,700 tokens. We reran
    with 32,768. Check `llm_failures` before trusting any result file.
 
@@ -127,7 +153,8 @@ Figure: `plots/advers_protocol.png`.
 
 - Three of six models, one run each, no baselines rerun.
 - We cannot say what caused the gaps without the authors' predictions.
-- The Qwen2.5-3B k=50 predictions were lost, so its OpenDom ROUGE scores are missing.
+- The Qwen2.5-3B k=50 predictions were lost, so its OpenDom scores are missing
+  from Tables 5 and 6.
 - The paper's Token Length and Average Ranking columns are not reproduced. Token counts were not
   recorded, and ranking needs the baselines.
 
@@ -136,7 +163,7 @@ Figure: `plots/advers_protocol.png`.
 | "We reproduced Table 1" | "We reproduced the A-Mem rows for three of six models" |
 | "Our Adversarial score improves on the paper" | "Our model was misled more often than in the paper's run" |
 | "The differences are due to randomness" | "Randomness may contribute; we did not measure it" |
-| "Table 5 confirms the results" | "The same answers show a similar pattern under ROUGE" |
+| "Tables 5 and 6 confirm the results" | "The same answers show a similar pattern under other metrics" |
 
 ## 8. Suggested report structure
 
@@ -147,7 +174,7 @@ Figure: `plots/advers_protocol.png`.
 5. **Discussion:** the Qwen2.5-3B gap, the Adversarial scoring with the necklace example, and the k=50 failure.
 6. **Limitations:** section 7.
 7. **Conclusion.**
-8. **Appendix:** Table 5 and its figure, and the full settings.
+8. **Appendix:** Tables 5 and 6 with their figures, and the full settings.
 
 ### Text to adapt
 

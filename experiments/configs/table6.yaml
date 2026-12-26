@@ -1,0 +1,28 @@
+# Table 6 (METEOR / SBERT similarity, A-Mem rows): rescoring of the Table 1 predictions.
+# No model is run, so generation and server settings are those in table1.yaml.
+# A record of what was run. No script reads this file.
+table: 6
+method: amem
+metrics: [meteor, sbert_similarity]   # upstream's code; SBERT model is all-MiniLM-L6-v2
+scripts:
+  run: experiments/reproduction/table6/run_table6.sh
+  score: analysis/reproduction/table6.py
+  plot: plots/table6/plot_table6.py
+
+predictions_from: experiments/configs/table1.yaml
+raw_results_commit: 4dbfb08           # run_table6.sh restores missing k=10 files from here
+advers_reference: adversarial_answer  # the trap answer, as in the paper
+
+models:
+  qwen2.5-1.5b:
+    k: {MultiHop: 10, Temporal: 10, OpenDom: 10, SingleHop: 10, Advers: 10}
+    in_plot: true
+  llama3.2-1b:
+    k: {MultiHop: 10, Temporal: 10, OpenDom: 10, SingleHop: 10, Advers: 10}
+    in_plot: true
+  qwen2.5-3b:
+    k: {MultiHop: 10, Temporal: 10, OpenDom: 50, SingleHop: 10, Advers: 10}
+    in_plot: false                    # OpenDom is n/a: the k=50 predictions are lost
+
+output: results/reproduction/tables/table6_amem.csv
+figure: plots/table6/table6_ours_vs_paper.png
