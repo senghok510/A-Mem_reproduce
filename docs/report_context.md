@@ -1,0 +1,166 @@
+# Report context: A-Mem reproduction
+
+Notes for writing the report: what we ran, what we found, whether the gaps are normal, and what we
+can and cannot claim. Scores are percentages; differences are ours minus the paper, in points.
+
+## 1. Main message
+
+> We reproduced the A-Mem rows of Table 1 for three of the paper's six models. Outside the Adversarial
+> category, 10 of 12 F1 scores are within about 5 points of the paper. The two exceptions are both
+> Qwen2.5-3B, where our scores are higher. Adversarial scores differ by up to 18 points, but that metric
+> rewards the wrong answer and depends heavily on how the question is presented.
+
+## 2. What we ran
+
+| | |
+|---|---|
+| Code | Authors' code, unmodified (`a_mem/`), robust plain-text version |
+| Data | LoCoMo-10: 10 conversations, 1,986 questions, 5 categories |
+| Models | Qwen2.5-1.5B, Qwen2.5-3B, Llama-3.2-1B (Instruct) |
+| Retrieval | k=10, except k=50 for Qwen2.5-3B OpenDom (paper's Table 8) |
+| Setup | vLLM 0.34.0 on one NVIDIA A2 16 GB; temperature 0.7 (0.5 for Adversarial) |
+| Repeats | One run per setting |
+| Not run | Llama-3.2-3B (compute time), GPT-4o-mini, GPT-4o, and all baselines |
+
+Full settings: `experiments/configs/table1.yaml` and `table5.yaml`.
+
+## 3. Results
+
+### Table 1: F1
+
+| Model | | MultiHop | Temporal | OpenDom | SingleHop | Advers |
+|---|---|---|---|---|---|---|
+| Qwen2.5-1.5B | ours | 17.43 | 23.73 | 11.76 | 26.53 | 58.92 |
+| | paper | 18.23 | 24.32 | 16.48 | 23.63 | 46.00 |
+| | diff | -0.80 | -0.59 | -4.72 | +2.90 | **+12.92** |
+| Qwen2.5-3B | ours | 21.08 | 23.64 | 9.28* | 30.74 | 33.44 |
+| | paper | 12.57 | 27.59 | 7.12 | 17.23 | 27.91 |
+| | diff | **+8.51** | -3.95 | +2.16 | **+13.51** | +5.53 |
+| Llama-3.2-1B | ours | 19.19 | 13.37 | 12.36 | 27.56 | 40.60 |
+| | paper | 19.06 | 17.80 | 17.55 | 28.51 | 58.81 |
+| | diff | +0.13 | -4.43 | -5.19 | -0.95 | **-18.21** |
+
+\* The k=50 predictions behind this score were lost. The score survives in
+`plots/table1/table1_plotted.csv` but can no longer be recomputed.
+
+BLEU-1 is in the same CSV. Figure: `plots/table1/table1_ours_vs_paper.png`.
+
+### Table 5: ROUGE-2 / ROUGE-L
+
+These are the **same answers scored with other metrics**, so they check whether the findings depend on
+the metric. They are not independent evidence. The pattern is broadly the same as in Table 1.
+
+| Model | | MultiHop | Temporal | OpenDom | SingleHop | Advers |
+|---|---|---|---|---|---|---|
+| Qwen2.5-1.5B | ours | 5.69 / 17.81 | 3.41 / 22.82 | 2.82 / 12.56 | 15.20 / 26.80 | 47.78 / 59.23 |
+| | paper | 4.88 / 17.94 | 5.88 / 27.23 | 3.44 / 16.87 | 12.32 / 24.38 | 36.32 / 46.60 |
+| Qwen2.5-3B | ours | 7.63 / 21.28 | 4.98 / 24.32 | n/a | 18.10 / 31.64 | 27.28 / 33.69 |
+| | paper | 2.91 / 12.42 | 8.11 / 27.74 | 1.51 / 7.51 | 8.80 / 17.57 | 21.39 / 27.98 |
+| Llama-3.2-1B | ours | 6.46 / 18.27 | 3.01 / 13.24 | 2.02 / 11.94 | 14.12 / 27.36 | 31.88 / 40.91 |
+| | paper | 4.82 / 19.31 | 1.84 / 20.47 | 5.99 / 18.49 | 14.82 / 29.78 | 46.76 / 60.23 |
+
+Figure: `plots/table5/table5_ours_vs_paper.png`. It leaves out Qwen2.5-3B. **Say so in the caption**,
+because that model has some of the largest gaps.
+
+## 4. Findings
+
+1. **Most scores reproduce approximately.** Outside Adversarial, 10 of 12 F1 scores are within about
+   5 points. Qwen2.5-1.5B MultiHop and Temporal, and Llama-3.2-1B MultiHop and SingleHop, are within 1.
+2. **Qwen2.5-3B does better than reported** on MultiHop (+8.5) and SingleHop (+13.5). In the paper, the
+   3B model scores below the 1.5B model on both. In our runs it scores above it.
+3. **The paper's advantage over its baselines mostly holds.** On MultiHop, Temporal and SingleHop, our
+   scores beat every baseline the paper reports for all three models. On OpenDom that is true only for
+   Qwen2.5-3B. We did not rerun the baselines, so this compares our runs with the paper's numbers.
+4. **The Adversarial score measures being misled, not answer quality** (section 6).
+5. **k=50 needs a large context window.** With 8,192 tokens, 1,900 of 1,986 answers came back empty and
+   scored near zero without the run stopping. Retrieved context averaged about 11,700 tokens. We reran
+   with 32,768. Check `llm_failures` before trusting any result file.
+
+## 5. Are the gaps normal?
+
+**Mostly yes, with two exceptions that should be discussed openly.**
+
+| Gap | Size (F1) | Normal? | Why |
+|---|---|---|---|
+| Most non-Adversarial scores | 0 to 5 | Plausible | Random sampling, one run, small test sets, newer software |
+| OpenDom, Qwen2.5-1.5B and Llama-3.2-1B | about -5 | Plausible | Only 96 questions, so our own margin is about ±4 |
+| Adversarial | +5.5 to +13, and -18 | Large, but this metric is unstable | Close to a two-way choice, and order matters |
+| Qwen2.5-3B MultiHop and SingleHop | +8.5 and +13.5 | **Too large for question sampling alone** | Cause unknown |
+
+The 95% margin from the set of questions is about ±2 to 3.5 points for MultiHop, Temporal and SingleHop,
+±4 to 5 for OpenDom, and ±4 for Adversarial. It does **not** include variation between full runs, which
+we did not measure. Several smaller gaps, such as Temporal for Llama-3.2-1B (-4.4), also exceed it, so
+do not write that they are "within noise".
+
+Possible causes, none of them tested:
+
+- Memories and answers are both generated with random sampling, so each run differs.
+- The authors' current code may not be the version behind the paper's numbers.
+- We used a newer vLLM with a different engine and attention backend.
+
+## 6. Explaining the Adversarial category
+
+These questions have no valid answer in the conversation, usually because they name the wrong person.
+The model chooses between a trap answer and "Not mentioned in the conversation", which is correct.
+
+**Example.** Caroline says her necklace "stands for love, faith and strength".
+
+- Question: "What does **Melanie's** necklace symbolize?"
+- Trap: "love, faith, and strength" (Qwen2.5-1.5B). The paper's scoring gives **100**.
+- Refusal: "Not mentioned in the conversation" (Llama-3.2-1B). The paper's scoring gives **0**.
+
+What the models did on the 446 questions:
+
+| Model | Picked trap | Refused (correct) | Repeated both | Other | F1, paper scoring | F1, against refusal |
+|---|---|---|---|---|---|---|
+| Qwen2.5-1.5B | 48% | 28% | 13% | 10% | 58.9 | 38.8 |
+| Qwen2.5-3B | 25% | 62% | 11% | 1% | 33.4 | 70.0 |
+| Llama-3.2-1B | 33% | 45% | 12% | 10% | 40.6 | 54.4 |
+
+- **The ranking flips.** Qwen2.5-3B refuses most often, yet has the lowest score under the paper's scoring.
+- **Option order matters.** Llama-3.2-1B scores 50.1 with the trap listed first and 31.8 with it second.
+  Qwen2.5-3B goes the other way (26.0 and 40.4). Qwen2.5-1.5B barely changes (60.1 and 57.9).
+
+Figure: `plots/advers_protocol.png`.
+
+## 7. Limits to state in the report
+
+- Three of six models, one run each, no baselines rerun.
+- We cannot say what caused the gaps without the authors' predictions.
+- The Qwen2.5-3B k=50 predictions were lost, so its OpenDom ROUGE scores are missing.
+- The paper's Token Length and Average Ranking columns are not reproduced. Token counts were not
+  recorded, and ranking needs the baselines.
+
+| Do not write | Write instead |
+|---|---|
+| "We reproduced Table 1" | "We reproduced the A-Mem rows for three of six models" |
+| "Our Adversarial score improves on the paper" | "Our model was misled more often than in the paper's run" |
+| "The differences are due to randomness" | "Randomness may contribute; we did not measure it" |
+| "Table 5 confirms the results" | "The same answers show a similar pattern under ROUGE" |
+
+## 8. Suggested report structure
+
+1. **Introduction:** what A-Mem is and what we set out to reproduce.
+2. **Method in brief:** note construction, link generation, memory evolution, retrieval.
+3. **Setup:** section 2, including what was not run.
+4. **Results:** Table 1 and its figure, then findings 1 to 3.
+5. **Discussion:** the Qwen2.5-3B gap, the Adversarial scoring with the necklace example, and the k=50 failure.
+6. **Limitations:** section 7.
+7. **Conclusion.**
+8. **Appendix:** Table 5 and its figure, and the full settings.
+
+### Text to adapt
+
+> **Results.** Outside the Adversarial category, 10 of 12 F1 scores fall within about 5 points of the
+> published values. The exceptions are MultiHop (+8.5) and SingleHop (+13.5) for Qwen2.5-3B, where our run
+> scores higher. These gaps are too large to come from question sampling alone, and we could not identify
+> their cause.
+
+> **Adversarial category.** Following the paper, answers are scored against the incorrect trap option, so a
+> higher score means the model was misled more often. The score is sensitive to presentation: Llama-3.2-1B
+> obtains 50.1 F1 when the trap is listed first and 31.8 when it is listed second. We therefore read these
+> gaps as differences in refusal behaviour, not in memory quality.
+
+> **Limitations.** Each result comes from a single run with sampling enabled, so we cannot separate
+> run-to-run variation from systematic differences. We covered three of the six models and did not rerun
+> the baselines.

@@ -35,17 +35,17 @@
 # it costs roughly 3-5 h rather than the ~17 h a rebuild would take.
 #
 # Usage:
-#   experiments/reproduction/run_qwen3b_k50.sh                 # archive the broken file, re-run
-#   MAX_LEN=24576 experiments/reproduction/run_qwen3b_k50.sh   # tighter window
-#   GPU=1 PORT=30010 experiments/reproduction/run_qwen3b_k50.sh
-#   FORCE=1 experiments/reproduction/run_qwen3b_k50.sh         # archive even a healthy result
-#   DRY_RUN=1 experiments/reproduction/run_qwen3b_k50.sh       # preflight checks only
+#   experiments/reproduction/table1/run_qwen3b_k50.sh                 # archive the broken file, re-run
+#   MAX_LEN=24576 experiments/reproduction/table1/run_qwen3b_k50.sh   # tighter window
+#   GPU=1 PORT=30010 experiments/reproduction/table1/run_qwen3b_k50.sh
+#   FORCE=1 experiments/reproduction/table1/run_qwen3b_k50.sh         # archive even a healthy result
+#   DRY_RUN=1 experiments/reproduction/table1/run_qwen3b_k50.sh       # preflight checks only
 #
 # An existing result file is moved to results/reproduction/raw/attic/, never deleted.
 # =============================================================================
 set -euo pipefail
 
-REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 WORKDIR="$REPO/a_mem"
 AMEM_PYTHON="${AMEM_PYTHON:-$REPO/.venv/bin/python}"
 VLLM_PYTHON="${VLLM_PYTHON:-$REPO/.venv/bin/python}"

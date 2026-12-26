@@ -2,14 +2,14 @@
 # Runs A-Mem on the full LoCoMo set for several k values, then prints Table 1.
 #
 # Usage (from anywhere):
-#   experiments/reproduction/run_amem.sh                                   # gpt-4o-mini, k = 10..50
-#   MODEL=gpt-4o KS="40 50" experiments/reproduction/run_amem.sh
-#   BACKEND=ollama MODEL=qwen2.5:3b KS="10 50" experiments/reproduction/run_amem.sh
+#   experiments/reproduction/table1/run_amem.sh                                   # gpt-4o-mini, k = 10..50
+#   MODEL=gpt-4o KS="40 50" experiments/reproduction/table1/run_amem.sh
+#   BACKEND=ollama MODEL=qwen2.5:3b KS="10 50" experiments/reproduction/table1/run_amem.sh
 #
 # A finished result file is skipped, so rerunning resumes where it stopped.
 # The first k builds and caches the memories; later k values reuse them.
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 
 BACKEND="${BACKEND:-openai}"
 MODEL="${MODEL:-gpt-4o-mini}"

@@ -2,7 +2,9 @@
 
 Reads results/reproduction/raw/amem_<model>_k<k>.json, picks each category from the run with the
 k that Table 8 of the paper uses, prints the comparison, and writes
-results/reproduction/tables/table1_amem.csv. Models whose result files are missing are skipped.
+results/reproduction/tables/table1_amem.csv. Models whose result files are missing are skipped,
+unless the missing score is in SAVED below; those cells are marked * and explained in the CSV's
+note column.
 
 Category 5 (Advers) follows the paper's protocol: answers are scored against the
 adversarial answer, which is what upstream's `--legacy_c5_reference` flag does. Runs made
@@ -50,6 +52,10 @@ PAPER = {
 
 ADVERS = 5  # LoCoMo category id
 
+# Scores whose raw predictions were lost: (model, category id) -> (F1, BLEU-1). Used only while the
+# result file is missing. Source: plots/reproduction/table1_plotted.csv at commit 301c881.
+SAVED = {("qwen2.5-3b", 3): (9.28, 8.87)}
+
 
 def advers_paper_protocol(result: dict) -> tuple[float, float]:
     """Category-5 (F1, BLEU-1), x100, scored against the adversarial answer as in the paper."""
@@ -80,11 +86,23 @@ def advers_paper_protocol(result: dict) -> tuple[float, float]:
     return 100 * sum(f1s) / len(f1s), 100 * sum(bleus) / len(bleus)
 
 
-def ours(model: str) -> list[tuple[float, float]] | None:
-    """Our (F1, BLEU-1) per category, x100, or None if a needed run is missing."""
+def uses_saved(model: str, cat: int) -> bool:
+    """True if this cell has to come from SAVED because its result file is missing."""
+    path = RAW / f"amem_{model}_k{PAPER_K[model][cat - 1]}.json"
+    return (model, cat) in SAVED and not path.exists()
+
+
+def ours(model: str, allow_saved: bool = False) -> list[tuple[float, float]] | None:
+    """Our (F1, BLEU-1) per category, x100, or None if a needed run is missing.
+
+    With allow_saved, a missing run is filled from SAVED where possible.
+    """
     row = []
     for cat, k in enumerate(PAPER_K[model], start=1):
         path = RAW / f"amem_{model}_k{k}.json"
+        if allow_saved and uses_saved(model, cat):
+            row.append(SAVED[model, cat])
+            continue
         if not path.exists():
             return None
         result = json.loads(path.read_text())
@@ -97,16 +115,23 @@ def ours(model: str) -> list[tuple[float, float]] | None:
 
 
 def main() -> None:
-    rows = []
+    rows, notes = [], []
     print(f"{'model':<14}{'source':<8}" + "".join(f"{c:>18}" for c in CATEGORIES))
     print(f"{'':<22}" + "".join(f"{'F1':>9}{'BLEU-1':>9}" for _ in CATEGORIES))
     for model in PAPER:
-        mine = ours(model)
+        mine = ours(model, allow_saved=True)
         if mine is None:
             continue
+        saved = [c for c in range(1, len(CATEGORIES) + 1) if uses_saved(model, c)]
+        note = "; ".join(f"{CATEGORIES[c - 1]}: saved score, k={PAPER_K[model][c - 1]} predictions lost" for c in saved)
+        if note:
+            notes.append(f"* {model} {note}")
         for source, vals in (("ours", mine), ("paper", PAPER[model])):
-            print(f"{model:<14}{source:<8}" + "".join(f"{f:>9.2f}{b:>9.2f}" for f, b in vals))
-            rows.append([model, source] + [round(x, 2) for pair in vals for x in pair])
+            marks = ["*" if source == "ours" and c in saved else "" for c in range(1, len(vals) + 1)]
+            print(f"{model:<14}{source:<8}"
+                  + "".join(f"{f'{f:.2f}{s}':>9}{f'{b:.2f}{s}':>9}" for (f, b), s in zip(vals, marks)))
+            rows.append([model, source] + [round(x, 2) for pair in vals for x in pair]
+                        + [note if source == "ours" else ""])
         diff = [(a - p, b - q) for (a, b), (p, q) in zip(mine, PAPER[model])]
         print(f"{'':<14}{'diff':<8}" + "".join(f"{f:>+9.2f}{b:>+9.2f}" for f, b in diff))
         print()
@@ -114,10 +139,12 @@ def main() -> None:
     if not rows:
         print("No complete model yet: each model needs a run for every k it uses in Table 8.")
         return
+    for line in notes:
+        print(line)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with OUT.open("w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["model", "source"] + [f"{c}_{m}" for c in CATEGORIES for m in ("f1", "bleu1")])
+        w.writerow(["model", "source"] + [f"{c}_{m}" for c in CATEGORIES for m in ("f1", "bleu1")] + ["note"])
         w.writerows(rows)
     print(f"Wrote {OUT.relative_to(ROOT)}")
 

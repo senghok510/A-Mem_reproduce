@@ -1,0 +1,61 @@
+# Table 1 (F1 / BLEU-1, A-Mem rows): settings of the reproduction runs.
+# A record of what was run. No script reads this file: the run scripts hold their own copies
+# of these values, so change both together.
+table: 1
+method: amem
+metrics: [f1, bleu1]
+scripts:
+  run: experiments/reproduction/table1/run_all_experiments.sh
+  rerun_k50: experiments/reproduction/table1/run_qwen3b_k50.sh
+  score: analysis/reproduction/table1.py
+  plot: plots/table1/plot_table1.py
+
+dataset: a_mem/data/locomo10.json     # 10 conversations, 1986 questions
+seed: 42                              # only sets the order of the two Advers options
+embedding_model: all-MiniLM-L6-v2
+
+generation:
+  temperature: 0.7
+  temperature_advers: 0.5
+  max_tokens: 1000
+
+server:
+  backend: vllm                       # 0.34.0
+  gpu: NVIDIA A2 16GB
+  dtype: float16
+  enforce_eager: true
+  gpu_memory_utilization: 0.85
+  max_model_len: 8192                 # too small for k=50, see qwen2.5-3b
+
+# Advers is scored against the trap (adversarial) answer, as in the paper. The runs used
+# upstream's default reference; table1.py rescores the stored predictions.
+advers_reference: adversarial_answer
+
+# k per category, from the paper's Table 8
+models:
+  qwen2.5-1.5b:
+    hf_name: Qwen/Qwen2.5-1.5B-Instruct
+    k: {MultiHop: 10, Temporal: 10, OpenDom: 10, SingleHop: 10, Advers: 10}
+    status: done
+  qwen2.5-3b:
+    hf_name: Qwen/Qwen2.5-3B-Instruct
+    k: {MultiHop: 10, Temporal: 10, OpenDom: 50, SingleHop: 10, Advers: 10}
+    max_model_len_k50: 32768
+    status: done, but the k=50 result file is lost (OpenDom F1 / BLEU-1 survive in plots/table1/table1_plotted.csv)
+  llama3.2-1b:
+    hf_name: meta-llama/Llama-3.2-1B-Instruct
+    k: {MultiHop: 10, Temporal: 10, OpenDom: 10, SingleHop: 10, Advers: 10}
+    status: done
+  llama3.2-3b:
+    hf_name: meta-llama/Llama-3.2-3B-Instruct
+    k: {MultiHop: 10, Temporal: 20, OpenDom: 10, SingleHop: 10, Advers: 10}
+    status: not run (compute time)
+  gpt-4o-mini:
+    k: {MultiHop: 40, Temporal: 40, OpenDom: 50, SingleHop: 50, Advers: 40}
+    status: not run
+  gpt-4o:
+    k: {MultiHop: 40, Temporal: 40, OpenDom: 50, SingleHop: 50, Advers: 40}
+    status: not run
+
+raw_results: results/reproduction/raw/amem_<model>_k<k>.json
+output: results/reproduction/tables/table1_amem.csv

@@ -11,4 +11,3 @@ report/*.aux
 report/*.log
 report/*.out
 logs/
-results/reproduction/

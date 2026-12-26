@@ -1,0 +1,7 @@
+model,source,MultiHop_rouge2,MultiHop_rougeL,Temporal_rouge2,Temporal_rougeL,OpenDom_rouge2,OpenDom_rougeL,SingleHop_rouge2,SingleHop_rougeL,Advers_rouge2,Advers_rougeL
+qwen2.5-1.5b,ours,5.69,17.81,3.41,22.82,2.82,12.56,15.2,26.8,47.78,59.23
+qwen2.5-1.5b,paper,4.88,17.94,5.88,27.23,3.44,16.87,12.32,24.38,36.32,46.6
+qwen2.5-3b,ours,7.63,21.28,4.98,24.32,,,18.1,31.64,27.28,33.69
+qwen2.5-3b,paper,2.91,12.42,8.11,27.74,1.51,7.51,8.8,17.57,21.39,27.98
+llama3.2-1b,ours,6.46,18.27,3.01,13.24,2.02,11.94,14.12,27.36,31.88,40.91
+llama3.2-1b,paper,4.82,19.31,1.84,20.47,5.99,18.49,14.82,29.78,46.76,60.23

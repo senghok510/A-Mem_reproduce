@@ -20,16 +20,16 @@
 #   - fixed: a log line was captured into the server PID, so `kill` missed the server
 #
 # Usage:
-#   experiments/reproduction/run_all_experiments.sh              # everything
-#   RUN_OPENAI=0 experiments/reproduction/run_all_experiments.sh # local models only
-#   RUN_LOCAL=0  experiments/reproduction/run_all_experiments.sh # GPT models only
-#   PAIR=1       experiments/reproduction/run_all_experiments.sh # two vLLM servers share the GPU
+#   experiments/reproduction/table1/run_all_experiments.sh              # everything
+#   RUN_OPENAI=0 experiments/reproduction/table1/run_all_experiments.sh # local models only
+#   RUN_LOCAL=0  experiments/reproduction/table1/run_all_experiments.sh # GPT models only
+#   PAIR=1       experiments/reproduction/table1/run_all_experiments.sh # two vLLM servers share the GPU
 #
 # Finished result files are skipped, so rerunning resumes where it stopped.
 # =============================================================================
 set -euo pipefail
 
-REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 WORKDIR="$REPO/a_mem"
 AMEM_PYTHON="${AMEM_PYTHON:-$REPO/.venv/bin/python}"
 VLLM_PYTHON="${VLLM_PYTHON:-$REPO/.venv/bin/python}"
