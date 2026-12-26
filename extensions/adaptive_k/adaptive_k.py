@@ -298,12 +298,116 @@ def retrieve_memories(
 # ---------------------------------------------------------------------------
 
 
+def configure_hf_token(
+    repo_root: Optional[Path] = None,
+    token: Optional[str] = None,
+    required: bool = False,
+) -> Optional[str]:
+    """Resolve a Hugging Face token and export it for transformers and vLLM.
+
+    Lookup order:
+      1. Explicit `token` argument.
+      2. `HF_TOKEN` or `HUGGING_FACE_HUB_TOKEN` in `os.environ`.
+      3. Google Colab Secrets (`google.colab.userdata.get("HF_TOKEN")`).
+      4. Local `.env` file at `repo_root / ".env"`.
+
+    Exports both `HF_TOKEN` and `HUGGING_FACE_HUB_TOKEN` into `os.environ` so
+    child processes (including the vLLM server) authenticate automatically.
+    """
+    resolved = (token or "").strip() or None
+    if not resolved:
+        resolved = (
+            os.environ.get("HF_TOKEN")
+            or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+            or ""
+        ).strip() or None
+
+    if not resolved and "google.colab" in sys.modules:
+        try:
+            from google.colab import userdata
+
+            secret = userdata.get("HF_TOKEN")
+            if secret and str(secret).strip():
+                resolved = str(secret).strip()
+        except Exception:
+            pass
+
+    if not resolved and repo_root is not None:
+        env_path = Path(repo_root).resolve() / ".env"
+        if env_path.is_file():
+            for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+                line = raw_line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                if line.startswith("export "):
+                    line = line[len("export "):].strip()
+                key, val = line.split("=", 1)
+                key = key.strip()
+                if key in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN"):
+                    val = val.strip().strip('"').strip("'")
+                    if val:
+                        resolved = val
+                        break
+
+    if resolved:
+        os.environ["HF_TOKEN"] = resolved
+        os.environ["HUGGING_FACE_HUB_TOKEN"] = resolved
+        return resolved
+
+    if required:
+        raise RuntimeError(
+            "Hugging Face token (HF_TOKEN) is required for gated models such as "
+            "meta-llama/Llama-3.2-1B-Instruct. Add HF_TOKEN to Colab Secrets "
+            "(key icon in the left sidebar), export HF_TOKEN in your environment, "
+            "or put HF_TOKEN=... in .env."
+        )
+    return None
+
+
+def verify_hf_model_access(
+    model_name: str,
+    token: Optional[str] = None,
+) -> None:
+    """Verify Hugging Face Hub access to `model_name` before launching vLLM."""
+    resolved_token = (
+        token
+        or os.environ.get("HF_TOKEN")
+        or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+        or None
+    )
+    try:
+        from huggingface_hub import HfApi
+    except ImportError:
+        return
+
+    api = HfApi(token=resolved_token)
+    try:
+        info = api.model_info(model_name, token=resolved_token)
+    except Exception as exc:
+        msg = str(exc)
+        if any(code in msg for code in ("401", "403", "GatedRepoError", "Unauthorized")):
+            raise RuntimeError(
+                f"Cannot access gated Hugging Face model '{model_name}'. "
+                f"1) Accept the model license at https://huggingface.co/{model_name}, "
+                "2) create a HF read token, and 3) set HF_TOKEN in Colab Secrets or "
+                f"os.environ. Original error: {exc}"
+            ) from exc
+        raise
+
+    if getattr(info, "gated", False) and not resolved_token:
+        raise RuntimeError(
+            f"Model '{model_name}' is gated on Hugging Face, but HF_TOKEN is not set. "
+            "Set HF_TOKEN via Colab Secrets or os.environ before starting vLLM."
+        )
+
+
 def make_token_counter(model_name: str) -> Callable[[str], int]:
     """Create a fast input-token counter using the model tokenizer when available."""
     try:
         from transformers import AutoTokenizer
 
-        tokenizer = AutoTokenizer.from_pretrained(model_name)
+        token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+        tokenizer = AutoTokenizer.from_pretrained(model_name, token=token)
         return lambda text: len(tokenizer.encode(text, add_special_tokens=False))
     except Exception:
         pass
@@ -479,14 +583,17 @@ def start_vllm_server(
         )
         return None
 
-    # Stop any stale server on the same port (e.g. with a smaller max_model_len).
+    # Stop any stale server on the same port (e.g. another model or smaller max_model_len).
     if get_vllm_server_info(port):
         print(
             f"Restarting vLLM server on port {port} to match model={model} "
             f"and max_model_len={max_model_len}."
         )
         stop_vllm_server(None, port=port)
-        time.sleep(3)
+        stop_deadline = time.time() + 15
+        while time.time() < stop_deadline and get_vllm_server_info(port):
+            time.sleep(1)
+        time.sleep(2)
 
     log_handle = (
         open(log_path, "w", encoding="utf-8") if log_path is not None else None
@@ -527,9 +634,13 @@ def start_vllm_server(
     deadline = time.time() + timeout_seconds
     while time.time() < deadline:
         if proc.poll() is not None:
+            tail = ""
+            if log_path is not None and Path(log_path).exists():
+                lines = Path(log_path).read_text(encoding="utf-8", errors="replace").splitlines()
+                tail = "\n--- vLLM log tail ---\n" + "\n".join(lines[-30:])
             raise RuntimeError(
                 f"vLLM server exited prematurely (code {proc.returncode}). "
-                f"Check log: {log_path}"
+                f"Check log: {log_path}{tail}"
             )
         try:
             with urlopen(health_url, timeout=3) as resp:
@@ -1324,6 +1435,74 @@ def save_comparison_outputs(
         "overall_csv": overall_csv,
         "category_csv": category_csv,
         "summary_json": summary_json,
+    }
+
+
+def _load_model_tables(results_dir: Path) -> Tuple[Optional[pd.DataFrame], Optional[pd.DataFrame]]:
+    """Load overall and per-category comparison tables from a model's results directory."""
+    results_dir = Path(results_dir)
+    overall_csv = results_dir / "comparison_overall.csv"
+    category_csv = results_dir / "comparison_by_category.csv"
+    if overall_csv.exists() and category_csv.exists():
+        return pd.read_csv(overall_csv), pd.read_csv(category_csv)
+
+    # Fallback: reconstruct from persisted results_<config>.json files.
+    result_files = sorted(results_dir.glob("results_*.json"))
+    if not result_files:
+        return None, None
+    results_by_config: Dict[str, Dict[str, Any]] = {}
+    for path in result_files:
+        with open(path, "r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+        cfg_name = payload.get("config", {}).get("name") or path.stem.removeprefix("results_")
+        results_by_config[cfg_name] = payload
+    return build_comparison_tables(results_by_config)
+
+
+def build_cross_model_comparison(
+    model_results_dirs: Dict[str, Path],
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """Combine overall and per-category comparison tables across multiple models."""
+    overall_frames: List[pd.DataFrame] = []
+    category_frames: List[pd.DataFrame] = []
+
+    for model_label, results_dir in model_results_dirs.items():
+        overall_df, category_df = _load_model_tables(Path(results_dir))
+        if overall_df is None or category_df is None:
+            print(f"[skip] No saved results found for {model_label} at {results_dir}")
+            continue
+        overall_copy = overall_df.copy()
+        overall_copy.insert(0, "model", model_label)
+        overall_frames.append(overall_copy)
+
+        category_copy = category_df.copy()
+        category_copy.insert(0, "model", model_label)
+        category_frames.append(category_copy)
+
+    combined_overall = (
+        pd.concat(overall_frames, ignore_index=True) if overall_frames else pd.DataFrame()
+    )
+    combined_category = (
+        pd.concat(category_frames, ignore_index=True) if category_frames else pd.DataFrame()
+    )
+    return combined_overall, combined_category
+
+
+def save_cross_model_comparison(
+    model_results_dirs: Dict[str, Path],
+    output_dir: Path,
+) -> Dict[str, Path]:
+    """Save combined cross-model comparison tables to CSV."""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    overall_df, category_df = build_cross_model_comparison(model_results_dirs)
+    overall_csv = output_dir / "cross_model_overall.csv"
+    category_csv = output_dir / "cross_model_by_category.csv"
+    overall_df.to_csv(overall_csv, index=False)
+    category_df.to_csv(category_csv, index=False)
+    return {
+        "overall_csv": overall_csv,
+        "category_csv": category_csv,
     }
 
 
