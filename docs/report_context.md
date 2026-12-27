@@ -34,9 +34,9 @@ Full settings: `experiments/configs/table1.yaml`, `table5.yaml` and `table6.yaml
 | Qwen2.5-1.5B | ours | 17.43 | 23.73 | 11.76 | 26.53 | 58.92 |
 | | paper | 18.23 | 24.32 | 16.48 | 23.63 | 46.00 |
 | | diff | -0.80 | -0.59 | -4.72 | +2.90 | **+12.92** |
-| Qwen2.5-3B | ours | 21.08 | 23.64 | 9.28* | 30.74 | 33.44 |
+| Qwen2.5-3B | ours | 21.08 | 23.64 | 10.07* | 30.74 | 33.44 |
 | | paper | 12.57 | 27.59 | 7.12 | 17.23 | 27.91 |
-| | diff | **+8.51** | -3.95 | +2.16 | **+13.51** | +5.53 |
+| | diff | **+8.51** | -3.95 | +2.95 | **+13.51** | +5.53 |
 | Llama-3.2-1B | ours | 19.19 | 13.37 | 12.36 | 27.56 | 40.60 |
 | | paper | 19.06 | 17.80 | 17.55 | 28.51 | 58.81 |
 | | diff | +0.13 | -4.43 | -5.19 | -0.95 | **-18.21** |
@@ -44,11 +44,12 @@ Full settings: `experiments/configs/table1.yaml`, `table5.yaml` and `table6.yaml
 | | paper | 17.44 | 26.38 | 12.53 | 28.14 | 42.04 |
 | | diff | +3.83 | -2.47 | -0.98 | +3.82 | +2.54 |
 
-\* The k=50 predictions behind this score were lost. The score is saved in
-`analysis/reproduction/table1.py` but can no longer be recomputed.
+\* From a rerun. The first k=50 predictions were lost (F1 was 9.28), so we rebuilt the memories and answered
+only the 96 OpenDom questions, all without failures. The other four Qwen2.5-3B scores come from the first run,
+so this row combines two sets of memories.
 
 BLEU-1 is in `results/reproduction/tables/table1_amem.csv`. Figure: `plots/table1/table1_ours_vs_paper.png`.
-All four models are shown; the asterisk marks the saved Qwen2.5-3B score.
+All four models are shown.
 
 **Llama-3.2-3B run.** Five conversations were evaluated at the same time (about 10.5 hours in total), while the
 other Table 1 models ran one at a time. This changes the runtime, not the method. All 1,986 questions were
@@ -65,15 +66,14 @@ the metric. They are not independent evidence. The pattern is broadly the same a
 |---|---|---|---|---|---|---|
 | Qwen2.5-1.5B | ours | 5.69 / 17.81 | 3.41 / 22.82 | 2.82 / 12.56 | 15.20 / 26.80 | 47.78 / 59.23 |
 | | paper | 4.88 / 17.94 | 5.88 / 27.23 | 3.44 / 16.87 | 12.32 / 24.38 | 36.32 / 46.60 |
-| Qwen2.5-3B | ours | 7.63 / 21.28 | 4.98 / 24.32 | n/a | 18.10 / 31.64 | 27.28 / 33.69 |
+| Qwen2.5-3B | ours | 7.63 / 21.28 | 4.98 / 24.32 | 2.70 / 11.45 | 18.10 / 31.64 | 27.28 / 33.69 |
 | | paper | 2.91 / 12.42 | 8.11 / 27.74 | 1.51 / 7.51 | 8.80 / 17.57 | 21.39 / 27.98 |
 | Llama-3.2-1B | ours | 6.46 / 18.27 | 3.01 / 13.24 | 2.02 / 11.94 | 14.12 / 27.36 | 31.88 / 40.91 |
 | | paper | 4.82 / 19.31 | 1.84 / 20.47 | 5.99 / 18.49 | 14.82 / 29.78 | 46.76 / 60.23 |
 | Llama-3.2-3B | ours | 7.95 / 22.34 | 6.50 / 23.61 | 2.60 / 12.07 | 20.49 / 34.41 | 36.66 / 45.19 |
 | | paper | 6.02 / 17.62 | 7.93 / 27.97 | 5.38 / 13.00 | 16.89 / 28.55 | 35.48 / 42.25 |
 
-Figure: `plots/table5/table5_ours_vs_paper.png`. It leaves out Qwen2.5-3B. **Say so in the caption**,
-because that model has some of the largest gaps.
+Figure: `plots/table5/table5_ours_vs_paper.png` (all four models).
 
 ### Table 6: METEOR / SBERT similarity
 
@@ -84,7 +84,7 @@ stems and synonyms. SBERT compares meaning, so it can credit a correct answer th
 |---|---|---|---|---|---|---|
 | Qwen2.5-1.5B | ours | 9.72 / 42.35 | 10.13 / 55.66 | 6.49 / 39.17 | 24.77 / 43.80 | 54.33 / 64.53 |
 | | paper | 9.49 / 43.49 | 11.92 / 61.65 | 9.11 / 42.58 | 19.69 / 41.93 | 40.64 / 52.44 |
-| Qwen2.5-3B | ours | 10.86 / 47.01 | 10.38 / 61.63 | n/a | 25.09 / 46.14 | 33.12 / 39.29 |
+| Qwen2.5-3B | ours | 10.86 / 47.01 | 10.38 / 61.63 | 6.73 / 38.37 | 25.09 / 46.14 | 33.12 / 39.29 |
 | | paper | 6.25 / 33.72 | 14.04 / 62.54 | 6.56 / 30.60 | 15.98 / 33.98 | 27.36 / 33.72 |
 | Llama-3.2-1B | ours | 9.55 / 41.12 | 4.39 / 46.53 | 6.20 / 39.14 | 20.20 / 43.22 | 34.38 / 46.00 |
 | | paper | 9.01 / 45.16 | 7.50 / 54.79 | 8.30 / 43.42 | 22.46 / 47.07 | 53.72 / 68.00 |
@@ -99,8 +99,7 @@ stems and synonyms. SBERT compares meaning, so it can credit a correct answer th
   Temporal SBERT (-8.1). On SingleHop the metrics disagree: F1 and SBERT are above the paper, METEOR is below.
 - **SBERT is not accuracy.** A wrong answer on the same topic, such as a wrong date, can still score well.
 
-Figure: `plots/table6/table6_ours_vs_paper.png`. It also leaves out Qwen2.5-3B, so the caption needs the
-same note.
+Figure: `plots/table6/table6_ours_vs_paper.png` (all four models).
 
 ### Table 3: ablation (F1)
 
@@ -116,6 +115,8 @@ Average F1 over the rounds, with the lowest and highest round in brackets:
 | Full A-Mem (3 runs) | 18.03 (17.43-18.69) | 23.87 (23.73-24.13) | 14.01 (11.76-16.93) | 25.79 (25.26-26.53) | 60.16 (58.92-60.86) |
 | Without ME (2 runs) | 17.23 (16.41-18.04) | 22.67 (22.10-23.24) | 14.13 (13.94-14.32) | 26.29 (25.86-26.72) | 59.20 (58.31-60.08) |
 | Without LG and ME (3 runs) | 16.55 (15.78-17.43) | 25.95 (25.53-26.63) | 13.63 (12.38-15.89) | 25.75 (25.41-26.22) | 61.46 (60.70-62.18) |
+
+Figure: `plots/table3/table3_ablation.png`, next to the paper's GPT-4o-mini results. The dots are single rounds.
 
 Change from full A-Mem, averaged over the same rounds, with 95% margin:
 
@@ -145,6 +146,28 @@ Change from full A-Mem, averaged over the same rounds, with 95% margin:
 - **Checks.** All versions answered the same questions. One answer failed (without ME, round 2) because its
   prompt exceeded 8,192 tokens; it is scored 0. BLEU-1 is in `results/reproduction/tables/table3_ablation.csv`.
 
+**Why might GPT-4o-mini benefit when Qwen2.5-1.5B does not?** None of these explanations is tested.
+
+- **Quality of the links and rewrites.** Both steps depend on the model's own judgement. Qwen2.5-1.5B replaced
+  the context of half the notes with example text, and only 47% of its notes ended up with a link (round 2).
+  A larger model probably follows these prompts better.
+- **Ability to use the extra notes.** Linked notes make the prompt longer. A small model may not find the useful
+  part, so even good links may not change its answer.
+- **Different amount of retrieval.** The paper uses k=40 or 50 for GPT-4o-mini in Table 1, and we use k=10.
+  Each result also brings its linked notes, so links add far more text at a high k.
+- **The paper's version without LG and ME is unusually low.** It scores 9.65 on MultiHop and 13.28 on SingleHop
+  with GPT-4o-mini. Our much smaller model scores 16.55 and 25.75 without LG and ME. Part of the paper's large
+  gain may therefore come from a weak starting point, for example a different way of removing the modules.
+  We cannot check this, because the authors' ablation code is not in the repository we used.
+
+| F1 without LG and ME | MultiHop | SingleHop |
+|---|---|---|
+| GPT-4o-mini (paper) | 9.65 | 13.28 |
+| Qwen2.5-1.5B (ours, 3 runs) | 16.55 | 25.75 |
+
+To separate these causes, run the same ablation on a larger model with the same code and the same k.
+Llama-3.2-3B is a good candidate: none of its notes contain the example text, and 5,856 of 5,882 have a link.
+
 **Parallel runs.** For the ablation, five conversations were evaluated at the same time, while the Table 1
 run of this model did one at a time. Each conversation has its own memory, and messages inside a conversation are still
 processed in order, so this changes the runtime and not the method. **Do not compare the runtimes** of the two
@@ -172,8 +195,9 @@ as an effect of the ablation: much of the difference comes from running in paral
    (-0.1 ±1.0 and +0.1 ±0.8 F1 points outside Adversarial, over two and three rounds), while the paper
    reports large drops for GPT-4o-mini.
 8. **Evolution often overwrites good contexts with example text.** With Qwen2.5-1.5B and the authors'
-   unmodified code, half of the notes lost their real context this way. **Llama-3.2-3B did not have
-   this problem** (0 of 5,882 notes), so it depends on the model. We could not check the other two models.
+   unmodified code, half of the notes lost their real context this way. Qwen2.5-3B has it too, in 29% of its notes (1,679 of 5,882, k=50 rerun).
+   **Llama-3.2-3B did not have
+   this problem** (0 of 5,882 notes), so it depends on the model. We could not check Llama-3.2-1B.
 
 ## 5. Are the gaps normal?
 
@@ -230,8 +254,8 @@ Figure: `plots/advers_protocol.png`.
 
 - Four of six models, no baselines rerun. One run each, except Qwen2.5-1.5B, which was repeated for the ablation.
 - We cannot say what caused the gaps without the authors' predictions.
-- The Qwen2.5-3B k=50 predictions were lost, so its OpenDom scores are missing
-  from Tables 5 and 6.
+- The Qwen2.5-3B OpenDom score comes from a rerun with newly built memories, not from the run behind its other
+  four scores.
 - The paper's Token Length and Average Ranking columns are not reproduced. Token counts were not
   recorded, and ranking needs the baselines.
 - Llama-3.2-3B ran with a larger context limit than the other models at k=10 (32,768 instead of 8,192 tokens),
@@ -280,5 +304,6 @@ Figure: `plots/advers_protocol.png`.
 > change the overall score. We therefore did not observe the large drops the paper reports for GPT-4o-mini. One
 > possible reason is that the small model often copied the prompt's example text during evolution: about half of the
 > notes ended with "updated context sentence" as their context. We did not test whether this lowers the scores.
+> The effect may depend on the model, so our result does not contradict the paper's.
 > Conversations were evaluated in parallel to reduce runtime. Each has an independent memory, so this does not
 > affect the method.

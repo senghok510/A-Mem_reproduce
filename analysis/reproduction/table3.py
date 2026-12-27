@@ -1,4 +1,4 @@
-"""Ablation (paper Table 3): A-Mem with parts removed, next to full A-Mem, on qwen2.5-1.5b.
+"""Ablation (paper Table 3): A-Mem with parts removed, next to full A-Mem, on qwen2.5-1.5b by default.
 
 The paper ran this on gpt-4o-mini, so this tests the same claim on another model; the paper's rows are
 printed for direction, not as a target.
@@ -8,15 +8,15 @@ rounds come from experiments/reproduction/table3/run_ablation.sh. Versions are c
 the same version across rounds shows how much scores change between runs. A run that does not cover
 all 10 conversations is left out.
 
-Reads  results/reproduction/raw/amem_qwen2.5-1.5b_k10.json
-       results/reproduction/raw/ablation/qwen2.5-1.5b_<variant>_k10[_run<N>]/conv_*.json
-Writes results/reproduction/tables/table3_ablation.csv
+Reads  results/reproduction/raw/amem_<model>_k10.json
+       results/reproduction/raw/ablation/<model>_<variant>_k10[_run<N>]/conv_*.json
+Writes results/reproduction/tables/table3_ablation.csv (other models: table3_ablation_<model>.csv)
 
 The 95% margins cover the choice of questions only. Advers is scored against the trap answer, as in the
 paper, so a lower score there means the model was misled LESS often.
 
 Usage:
-    python analysis/reproduction/table3.py
+    python analysis/reproduction/table3.py [model]
 """
 
 from __future__ import annotations
@@ -29,8 +29,10 @@ import sys
 
 from table1 import ADVERS, CATEGORIES, RAW, ROOT, advers_paper_protocol
 
-MODEL = "qwen2.5-1.5b"
-OUT = ROOT / "results" / "reproduction" / "tables" / "table3_ablation.csv"
+DEFAULT = "qwen2.5-1.5b"
+MODEL = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
+OUT = ROOT / "results" / "reproduction" / "tables" / (
+    "table3_ablation.csv" if MODEL == DEFAULT else f"table3_ablation_{MODEL}.csv")
 N_CONVS = 10
 LABELS = {"no_lg_me": "w/o LG & ME", "no_me": "w/o ME", "full": "A-Mem"}
 

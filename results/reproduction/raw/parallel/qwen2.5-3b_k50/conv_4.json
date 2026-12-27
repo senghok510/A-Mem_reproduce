@@ -1,0 +1,588 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "dataset": "/home/onyxia/work/A-Mem_reproduce/a_mem/data/locomo10.json",
+  "memory_layer": "robust",
+  "total_questions": 14,
+  "category_distribution": {
+    "3": 14
+  },
+  "aggregate_metrics": {
+    "overall": {
+      "exact_match": {
+        "mean": 0,
+        "std": 0.0,
+        "median": 0.0,
+        "min": 0,
+        "max": 0,
+        "count": 14
+      },
+      "f1": {
+        "mean": 0.04309833024118739,
+        "std": 0.07844841058763656,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.24242424242424246,
+        "count": 14
+      },
+      "rouge1_f": {
+        "mean": 0.042746181693550114,
+        "std": 0.07518982769363618,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.21052631578947367,
+        "count": 14
+      },
+      "rouge2_f": {
+        "mean": 0.003861003861003861,
+        "std": 0.014446553616887806,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.05405405405405406,
+        "count": 14
+      },
+      "rougeL_f": {
+        "mean": 0.03522738470106891,
+        "std": 0.06105632900658129,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.16,
+        "count": 14
+      },
+      "bleu1": {
+        "mean": 0.02842662401304538,
+        "std": 0.0515404397161774,
+        "median": 0.0,
+        "min": 0,
+        "max": 0.13333333333333333,
+        "count": 14
+      },
+      "bleu2": {
+        "mean": 0.0057905739805238065,
+        "std": 0.010428324442187414,
+        "median": 0.0,
+        "min": 0,
+        "max": 0.030860669992418384,
+        "count": 14
+      },
+      "bleu3": {
+        "mean": 0.003670749403679618,
+        "std": 0.006629329456761241,
+        "median": 0.0,
+        "min": 0,
+        "max": 0.020202551616772847,
+        "count": 14
+      },
+      "bleu4": {
+        "mean": 0.0028054441690666203,
+        "std": 0.005083382134003224,
+        "median": 0.0,
+        "min": 0,
+        "max": 0.015718877363021206,
+        "count": 14
+      },
+      "bert_precision": {
+        "mean": 0.8614902496337891,
+        "std": 0.031043400539597994,
+        "median": 0.8641923069953918,
+        "min": 0.816611647605896,
+        "max": 0.9024264812469482,
+        "count": 14
+      },
+      "bert_recall": {
+        "mean": 0.8530554728848594,
+        "std": 0.03394143606801897,
+        "median": 0.8618144989013672,
+        "min": 0.8131629228591919,
+        "max": 0.9110879898071289,
+        "count": 14
+      },
+      "bert_f1": {
+        "mean": 0.8570607985769,
+        "std": 0.029641946330156294,
+        "median": 0.8613371253013611,
+        "min": 0.8153979182243347,
+        "max": 0.901228666305542,
+        "count": 14
+      },
+      "meteor": {
+        "mean": 0.024510903615875893,
+        "std": 0.045375741918385344,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.13274336283185842,
+        "count": 14
+      },
+      "sbert_similarity": {
+        "mean": 0.29747590848377775,
+        "std": 0.1609610387159286,
+        "median": 0.24723929911851883,
+        "min": 0.09254088997840881,
+        "max": 0.584742546081543,
+        "count": 14
+      }
+    },
+    "category_3": {
+      "exact_match": {
+        "mean": 0,
+        "std": 0.0,
+        "median": 0.0,
+        "min": 0,
+        "max": 0,
+        "count": 14
+      },
+      "f1": {
+        "mean": 0.04309833024118739,
+        "std": 0.07844841058763656,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.24242424242424246,
+        "count": 14
+      },
+      "rouge1_f": {
+        "mean": 0.042746181693550114,
+        "std": 0.07518982769363618,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.21052631578947367,
+        "count": 14
+      },
+      "rouge2_f": {
+        "mean": 0.003861003861003861,
+        "std": 0.014446553616887806,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.05405405405405406,
+        "count": 14
+      },
+      "rougeL_f": {
+        "mean": 0.03522738470106891,
+        "std": 0.06105632900658129,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.16,
+        "count": 14
+      },
+      "bleu1": {
+        "mean": 0.02842662401304538,
+        "std": 0.0515404397161774,
+        "median": 0.0,
+        "min": 0,
+        "max": 0.13333333333333333,
+        "count": 14
+      },
+      "bleu2": {
+        "mean": 0.0057905739805238065,
+        "std": 0.010428324442187414,
+        "median": 0.0,
+        "min": 0,
+        "max": 0.030860669992418384,
+        "count": 14
+      },
+      "bleu3": {
+        "mean": 0.003670749403679618,
+        "std": 0.006629329456761241,
+        "median": 0.0,
+        "min": 0,
+        "max": 0.020202551616772847,
+        "count": 14
+      },
+      "bleu4": {
+        "mean": 0.0028054441690666203,
+        "std": 0.005083382134003224,
+        "median": 0.0,
+        "min": 0,
+        "max": 0.015718877363021206,
+        "count": 14
+      },
+      "bert_precision": {
+        "mean": 0.8614902496337891,
+        "std": 0.031043400539597994,
+        "median": 0.8641923069953918,
+        "min": 0.816611647605896,
+        "max": 0.9024264812469482,
+        "count": 14
+      },
+      "bert_recall": {
+        "mean": 0.8530554728848594,
+        "std": 0.03394143606801897,
+        "median": 0.8618144989013672,
+        "min": 0.8131629228591919,
+        "max": 0.9110879898071289,
+        "count": 14
+      },
+      "bert_f1": {
+        "mean": 0.8570607985769,
+        "std": 0.029641946330156294,
+        "median": 0.8613371253013611,
+        "min": 0.8153979182243347,
+        "max": 0.901228666305542,
+        "count": 14
+      },
+      "meteor": {
+        "mean": 0.024510903615875893,
+        "std": 0.045375741918385344,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.13274336283185842,
+        "count": 14
+      },
+      "sbert_similarity": {
+        "mean": 0.29747590848377775,
+        "std": 0.1609610387159286,
+        "median": 0.24723929911851883,
+        "min": 0.09254088997840881,
+        "max": 0.584742546081543,
+        "count": 14
+      }
+    }
+  },
+  "ratio": 1.0,
+  "seed": 42,
+  "legacy_c5_reference": false,
+  "refresh_index": false,
+  "memory_scope": "conversation",
+  "pooled_notes": null,
+  "cached_samples": [],
+  "stale_cache_samples": [],
+  "llm_failures": {
+    "invalid_link": 74
+  },
+  "individual_results": [
+    {
+      "sample_id": 4,
+      "question": "Would Tim enjoy reading books by C. S. Lewis or John Greene?",
+      "prediction": "Not explicitly mentioned",
+      "reference": "C. S.Lewis",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8697853088378906,
+        "bert_recall": 0.9035069942474365,
+        "bert_f1": 0.886325478553772,
+        "meteor": 0.0,
+        "sbert_similarity": 0.1641661673784256
+      }
+    },
+    {
+      "sample_id": 4,
+      "question": "Based on Tim's collections, what is a shop that he would enjoy visiting in New York city?",
+      "prediction": "That photo of a bunch of basketball jerseys laying on a bed suggests he would enjoy visiting **urban sportswear shops** in New York City.",
+      "reference": "House of MinaLima",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.08,
+        "rouge1_f": 0.07407407407407407,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.07407407407407407,
+        "bleu1": 0.03448275862068965,
+        "bleu2": 0.011097419040461881,
+        "bleu3": 0.008081583568827886,
+        "bleu4": 0.006471824245088331,
+        "bert_precision": 0.816611647605896,
+        "bert_recall": 0.8177319765090942,
+        "bert_f1": 0.8171713948249817,
+        "meteor": 0.09803921568627451,
+        "sbert_similarity": 0.1560598611831665
+      }
+    },
+    {
+      "sample_id": 4,
+      "question": "Which outdoor gear company likely signed up John for an endorsement deal?",
+      "prediction": "reputable outdoor gear company",
+      "reference": "Under Armour",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8650689125061035,
+        "bert_recall": 0.8791601657867432,
+        "bert_f1": 0.8720576167106628,
+        "meteor": 0.0,
+        "sbert_similarity": 0.3269128203392029
+      }
+    },
+    {
+      "sample_id": 4,
+      "question": "Who is Anthony?",
+      "prediction": "Anthony is mentioned in the context as one of the speakers (Johnsays) who participated in a Harry Potter trivia contest with Tim (Timsays).",
+      "reference": "likely John's friend, colleague or family",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8232471346855164,
+        "bert_recall": 0.8327723145484924,
+        "bert_f1": 0.8279823064804077,
+        "meteor": 0.0,
+        "sbert_similarity": 0.39188703894615173
+      }
+    },
+    {
+      "sample_id": 4,
+      "question": "What is a prominent charity organization that John might want to work with and why?",
+      "prediction": "A local organization that helps disadvantaged kids with sports and school.",
+      "reference": "Good Sports, because they work with Nike, Gatorade, and Under Armour and they aim toprovide youth sports opportunities for kids ages 3-18 in high-need communities.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.24242424242424246,
+        "rouge1_f": 0.21052631578947367,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.10526315789473684,
+        "bleu1": 0.10105044776485364,
+        "bleu2": 0.014926140335406018,
+        "bleu3": 0.00842597542429484,
+        "bleu4": 0.0061771461232067535,
+        "bert_precision": 0.9024264812469482,
+        "bert_recall": 0.8615740537643433,
+        "bert_f1": 0.8815272450447083,
+        "meteor": 0.0847457627118644,
+        "sbert_similarity": 0.584742546081543
+      }
+    },
+    {
+      "sample_id": 4,
+      "question": "Which popular time management technique does Tim use to prepare for exams?",
+      "prediction": "Breaking up studying into smaller parts",
+      "reference": "Pomodoro technique",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.817645251750946,
+        "bert_recall": 0.8131629228591919,
+        "bert_f1": 0.8153979182243347,
+        "meteor": 0.0,
+        "sbert_similarity": 0.09254088997840881
+      }
+    },
+    {
+      "sample_id": 4,
+      "question": "Which popular music composer's tunes does Tim enjoy playing on the piano?",
+      "prediction": "No information provided about a specific music composer Tim enjoys playing on the piano.",
+      "reference": "John Williams",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8377995491027832,
+        "bert_recall": 0.8638319969177246,
+        "bert_f1": 0.8506166338920593,
+        "meteor": 0.0,
+        "sbert_similarity": 0.27539166808128357
+      }
+    },
+    {
+      "sample_id": 4,
+      "question": "Which US states might Tim be in during September 2023 based on his plans of visiting Universal Studios?",
+      "prediction": "None",
+      "reference": "California or Florida",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8315762281417847,
+        "bert_recall": 0.8144304752349854,
+        "bert_f1": 0.8229140043258667,
+        "meteor": 0.0,
+        "sbert_similarity": 0.19661283493041992
+      }
+    },
+    {
+      "sample_id": 4,
+      "question": "What could John do after his basketball career?",
+      "prediction": "Use my contacts in the basketball industry and my marketing skills to make connections.",
+      "reference": "become a basketball coach since he likes giving back and leadership",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.16666666666666669,
+        "rouge1_f": 0.16,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.16,
+        "bleu1": 0.13333333333333333,
+        "bleu2": 0.030860669992418384,
+        "bleu3": 0.020202551616772847,
+        "bleu4": 0.015718877363021206,
+        "bert_precision": 0.8915839791297913,
+        "bert_recall": 0.8746237754821777,
+        "bert_f1": 0.8830224871635437,
+        "meteor": 0.13274336283185842,
+        "sbert_similarity": 0.5709155797958374
+      }
+    },
+    {
+      "sample_id": 4,
+      "question": "What kind of yoga for building core strength might John benefit from?",
+      "prediction": "Warrior II",
+      "reference": "Hatha Yoga",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8971187472343445,
+        "bert_recall": 0.8733298182487488,
+        "bert_f1": 0.885064423084259,
+        "meteor": 0.0,
+        "sbert_similarity": 0.20665982365608215
+      }
+    },
+    {
+      "sample_id": 4,
+      "question": "What other exercises can help John with his basketball performance?",
+      "prediction": "Strength training",
+      "reference": "Sprinting, long-distance running, and boxing.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8903000354766846,
+        "bert_recall": 0.8620549440383911,
+        "bert_f1": 0.8759498596191406,
+        "meteor": 0.0,
+        "sbert_similarity": 0.5093328952789307
+      }
+    },
+    {
+      "sample_id": 4,
+      "question": "What is a Star Wars book that Tim might enjoy?",
+      "prediction": "\"The Name of the Wind\"",
+      "reference": "Star Wars: Jedi Apprentice by Judy Blundell and David Farland. It is a highly rated and immersive series about his favorite movies.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8633157014846802,
+        "bert_recall": 0.8184593915939331,
+        "bert_f1": 0.8402893543243408,
+        "meteor": 0.0,
+        "sbert_similarity": 0.15684735774993896
+      }
+    },
+    {
+      "sample_id": 4,
+      "question": "What would be a good hobby related to his travel dreams for Tim to pick up?",
+      "prediction": "Reading fantasy novels",
+      "reference": "Writing a travel blog.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8915805220603943,
+        "bert_recall": 0.9110879898071289,
+        "bert_f1": 0.901228666305542,
+        "meteor": 0.0,
+        "sbert_similarity": 0.2190869301557541
+      }
+    },
+    {
+      "sample_id": 4,
+      "question": "Which Star Wars-related locations would Tim enjoy during his visit to Ireland?",
+      "prediction": "None of the provided context specifies any Star Wars-related locations that Tim would enjoy during his visit to Ireland.",
+      "reference": "Skellig Michael, Malin Head, Loop Head, Ceann Sib\u00e9al, and Brow Head because they are Star Wars filming locations.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.11428571428571428,
+        "rouge1_f": 0.15384615384615385,
+        "rouge2_f": 0.05405405405405406,
+        "rougeL_f": 0.15384615384615385,
+        "bleu1": 0.12910619646375868,
+        "bleu2": 0.02418380635904701,
+        "bleu3": 0.01468038104161908,
+        "bleu4": 0.010908370635616393,
+        "bert_precision": 0.8628039956092834,
+        "bert_recall": 0.8170498013496399,
+        "bert_f1": 0.8393037915229797,
+        "meteor": 0.02762430939226519,
+        "sbert_similarity": 0.3135063052177429
+      }
+    }
+  ]
+}

@@ -6,7 +6,7 @@ method: amem
 metrics: [f1, bleu1]
 scripts:
   run: experiments/reproduction/table1/run_all_experiments.sh
-  rerun_k50: experiments/reproduction/table1/run_qwen3b_k50.sh
+  rerun_k50: experiments/reproduction/table1/run_qwen3b_opendom.sh
   score: analysis/reproduction/table1.py
   plot: plots/table1/plot_table1.py
 
@@ -41,7 +41,7 @@ models:
     hf_name: Qwen/Qwen2.5-3B-Instruct
     k: {MultiHop: 10, Temporal: 10, OpenDom: 50, SingleHop: 10, Advers: 10}
     max_model_len_k50: 32768
-    status: done, but the k=50 result file is lost (OpenDom F1 / BLEU-1 survive in plots/table1/table1_plotted.csv)
+    status: done; k=50 is a rerun with rebuilt memories, OpenDom questions only
   llama3.2-1b:
     hf_name: meta-llama/Llama-3.2-1B-Instruct
     k: {MultiHop: 10, Temporal: 10, OpenDom: 10, SingleHop: 10, Advers: 10}

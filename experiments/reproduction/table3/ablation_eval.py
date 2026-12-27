@@ -29,6 +29,7 @@ parser.add_argument("--k", type=int, required=True)
 parser.add_argument("--port", type=int, required=True)
 parser.add_argument("--work_dir", type=Path, required=True, help="where memory caches and logs go")
 parser.add_argument("--output", type=Path, required=True)
+parser.add_argument("--categories", type=int, nargs="+", choices=(1, 2, 3, 4), help="answer only these; default: all five")
 args = parser.parse_args()
 
 sys.path.insert(0, str(AMEM))
@@ -52,6 +53,8 @@ elif args.variant == "no_me":
 
 # --- one conversation, under its original index ---
 only = [t.load_locomo_dataset(AMEM / "data" / "locomo10.json")[args.conv]]
+if args.categories:  # Advers cannot be selected: its option order depends on the question's position in the full list
+    only[0].qa = [q for q in only[0].qa if int(q.category) in args.categories]
 t.load_locomo_dataset = lambda _path: only
 t.enumerate = lambda it: builtins.enumerate(it, args.conv if it is only else 0)
 

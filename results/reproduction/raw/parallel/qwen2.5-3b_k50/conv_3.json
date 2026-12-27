@@ -1,0 +1,516 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "dataset": "/home/onyxia/work/A-Mem_reproduce/a_mem/data/locomo10.json",
+  "memory_layer": "robust",
+  "total_questions": 11,
+  "category_distribution": {
+    "3": 11
+  },
+  "aggregate_metrics": {
+    "overall": {
+      "exact_match": {
+        "mean": 0,
+        "std": 0.0,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "count": 11
+      },
+      "f1": {
+        "mean": 0.006993006993006993,
+        "std": 0.023193180352135665,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.07692307692307693,
+        "count": 11
+      },
+      "rouge1_f": {
+        "mean": 0.023022432113341203,
+        "std": 0.05685906776535164,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.18181818181818182,
+        "count": 11
+      },
+      "rouge2_f": {
+        "mean": 0.0,
+        "std": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "count": 11
+      },
+      "rougeL_f": {
+        "mean": 0.023022432113341203,
+        "std": 0.05685906776535164,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.18181818181818182,
+        "count": 11
+      },
+      "bleu1": {
+        "mean": 0.00027677411762345685,
+        "std": 0.0009030011675921406,
+        "median": 0,
+        "min": 0,
+        "max": 0.0029991153640955407,
+        "count": 11
+      },
+      "bleu2": {
+        "mean": 9.770037492022467e-05,
+        "std": 0.00031930295025279804,
+        "median": 0,
+        "min": 0,
+        "max": 0.0010603474057563594,
+        "count": 11
+      },
+      "bleu3": {
+        "mean": 7.813197715479871e-05,
+        "std": 0.0002558575921036084,
+        "median": 0,
+        "min": 0,
+        "max": 0.000849519326296349,
+        "count": 11
+      },
+      "bleu4": {
+        "mean": 7.397847037392314e-05,
+        "std": 0.0002426932787009291,
+        "median": 0,
+        "min": 0,
+        "max": 0.0008056897980817704,
+        "count": 11
+      },
+      "bert_precision": {
+        "mean": 0.8563848733901978,
+        "std": 0.02832617944201219,
+        "median": 0.8548830151557922,
+        "min": 0.8205189108848572,
+        "max": 0.9029609560966492,
+        "count": 11
+      },
+      "bert_recall": {
+        "mean": 0.8459419282999906,
+        "std": 0.040076845481077115,
+        "median": 0.8359941840171814,
+        "min": 0.7917376160621643,
+        "max": 0.9259951710700989,
+        "count": 11
+      },
+      "bert_f1": {
+        "mean": 0.8509041612798517,
+        "std": 0.03168100639517548,
+        "median": 0.8420485854148865,
+        "min": 0.8220995664596558,
+        "max": 0.9143329858779907,
+        "count": 11
+      },
+      "meteor": {
+        "mean": 0.002239140170174653,
+        "std": 0.007426387797481863,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.024630541871921183,
+        "count": 11
+      },
+      "sbert_similarity": {
+        "mean": 0.2975937800312584,
+        "std": 0.21261287112024302,
+        "median": 0.2537226378917694,
+        "min": 0.02334270067512989,
+        "max": 0.6257714033126831,
+        "count": 11
+      }
+    },
+    "category_3": {
+      "exact_match": {
+        "mean": 0,
+        "std": 0.0,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "count": 11
+      },
+      "f1": {
+        "mean": 0.006993006993006993,
+        "std": 0.023193180352135665,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.07692307692307693,
+        "count": 11
+      },
+      "rouge1_f": {
+        "mean": 0.023022432113341203,
+        "std": 0.05685906776535164,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.18181818181818182,
+        "count": 11
+      },
+      "rouge2_f": {
+        "mean": 0.0,
+        "std": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "count": 11
+      },
+      "rougeL_f": {
+        "mean": 0.023022432113341203,
+        "std": 0.05685906776535164,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.18181818181818182,
+        "count": 11
+      },
+      "bleu1": {
+        "mean": 0.00027677411762345685,
+        "std": 0.0009030011675921406,
+        "median": 0,
+        "min": 0,
+        "max": 0.0029991153640955407,
+        "count": 11
+      },
+      "bleu2": {
+        "mean": 9.770037492022467e-05,
+        "std": 0.00031930295025279804,
+        "median": 0,
+        "min": 0,
+        "max": 0.0010603474057563594,
+        "count": 11
+      },
+      "bleu3": {
+        "mean": 7.813197715479871e-05,
+        "std": 0.0002558575921036084,
+        "median": 0,
+        "min": 0,
+        "max": 0.000849519326296349,
+        "count": 11
+      },
+      "bleu4": {
+        "mean": 7.397847037392314e-05,
+        "std": 0.0002426932787009291,
+        "median": 0,
+        "min": 0,
+        "max": 0.0008056897980817704,
+        "count": 11
+      },
+      "bert_precision": {
+        "mean": 0.8563848733901978,
+        "std": 0.02832617944201219,
+        "median": 0.8548830151557922,
+        "min": 0.8205189108848572,
+        "max": 0.9029609560966492,
+        "count": 11
+      },
+      "bert_recall": {
+        "mean": 0.8459419282999906,
+        "std": 0.040076845481077115,
+        "median": 0.8359941840171814,
+        "min": 0.7917376160621643,
+        "max": 0.9259951710700989,
+        "count": 11
+      },
+      "bert_f1": {
+        "mean": 0.8509041612798517,
+        "std": 0.03168100639517548,
+        "median": 0.8420485854148865,
+        "min": 0.8220995664596558,
+        "max": 0.9143329858779907,
+        "count": 11
+      },
+      "meteor": {
+        "mean": 0.002239140170174653,
+        "std": 0.007426387797481863,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.024630541871921183,
+        "count": 11
+      },
+      "sbert_similarity": {
+        "mean": 0.2975937800312584,
+        "std": 0.21261287112024302,
+        "median": 0.2537226378917694,
+        "min": 0.02334270067512989,
+        "max": 0.6257714033126831,
+        "count": 11
+      }
+    }
+  },
+  "ratio": 1.0,
+  "seed": 42,
+  "legacy_c5_reference": false,
+  "refresh_index": false,
+  "memory_scope": "conversation",
+  "pooled_notes": null,
+  "cached_samples": [],
+  "stale_cache_samples": [],
+  "llm_failures": {
+    "invalid_link": 24
+  },
+  "individual_results": [
+    {
+      "sample_id": 3,
+      "question": "Is it likely that Nate has friends besides Joanna?",
+      "prediction": "Oh? Are you going to invite your tournament friends?",
+      "reference": "Yesteammates on hisvideo game team.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8258791565895081,
+        "bert_recall": 0.8225897550582886,
+        "bert_f1": 0.8242311477661133,
+        "meteor": 0.0,
+        "sbert_similarity": 0.28686144948005676
+      }
+    },
+    {
+      "sample_id": 3,
+      "question": "What pets wouldn't cause any discomfort to Joanna?",
+      "prediction": "Turtles",
+      "reference": "Hairless cats or pigs,since they don't have fur, which is one of the main causes of Joanna's allergy.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8680393099784851,
+        "bert_recall": 0.8273786306381226,
+        "bert_f1": 0.8472214341163635,
+        "meteor": 0.0,
+        "sbert_similarity": 0.11432245373725891
+      }
+    },
+    {
+      "sample_id": 3,
+      "question": "What underlying condition might Joanna have based on her allergies?",
+      "prediction": "Allergies",
+      "reference": "asthma",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.848271906375885,
+        "bert_recall": 0.8538738489151001,
+        "bert_f1": 0.85106360912323,
+        "meteor": 0.0,
+        "sbert_similarity": 0.6257714033126831
+      }
+    },
+    {
+      "sample_id": 3,
+      "question": "What nickname does Nate use for Joanna?",
+      "prediction": "Nate",
+      "reference": "Jo",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.9029609560966492,
+        "bert_recall": 0.9259951710700989,
+        "bert_f1": 0.9143329858779907,
+        "meteor": 0.0,
+        "sbert_similarity": 0.27653756737709045
+      }
+    },
+    {
+      "sample_id": 3,
+      "question": "What Console does Nate own?",
+      "prediction": "Not specified",
+      "reference": "A Nintendo Switch; since the game \"Xenoblade 2\" is made for this console.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8548830151557922,
+        "bert_recall": 0.7917376160621643,
+        "bert_f1": 0.8220995664596558,
+        "meteor": 0.0,
+        "sbert_similarity": 0.24941542744636536
+      }
+    },
+    {
+      "sample_id": 3,
+      "question": "What alternative career might Nate consider after gaming?",
+      "prediction": "joining a new gaming team",
+      "reference": "an animalkeeper at a localzoo and workingwith turtles; as heknows a great dealabout turtles andhow to care for them,and he enjoys it.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.07692307692307693,
+        "rouge1_f": 0.07142857142857142,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.07142857142857142,
+        "bleu1": 0.0029991153640955407,
+        "bleu2": 0.0010603474057563594,
+        "bleu3": 0.000849519326296349,
+        "bleu4": 0.0008056897980817704,
+        "bert_precision": 0.8656863570213318,
+        "bert_recall": 0.819667398929596,
+        "bert_f1": 0.8420485854148865,
+        "meteor": 0.024630541871921183,
+        "sbert_similarity": 0.06943664699792862
+      }
+    },
+    {
+      "sample_id": 3,
+      "question": "How many hikes has Joanna been on?",
+      "prediction": "one",
+      "reference": "Four",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.9027149677276611,
+        "bert_recall": 0.9027149677276611,
+        "bert_f1": 0.9027149677276611,
+        "meteor": 0.0,
+        "sbert_similarity": 0.616524875164032
+      }
+    },
+    {
+      "sample_id": 3,
+      "question": "What state did Joanna visit in summer 2021?",
+      "prediction": "None of the provided conversations mention Joanna visiting anywhere in summer 2021.",
+      "reference": "Indiana",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8205189108848572,
+        "bert_recall": 0.8359941840171814,
+        "bert_f1": 0.8281842470169067,
+        "meteor": 0.0,
+        "sbert_similarity": 0.02334270067512989
+      }
+    },
+    {
+      "sample_id": 3,
+      "question": "Was the first half of September 2022 a good month career-wise for Nate and Joanna? Answer yes or no.",
+      "prediction": "no",
+      "reference": "No; because both of them faced setbacks in their career",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.18181818181818182,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.18181818181818182,
+        "bleu1": 4.5399929762484854e-05,
+        "bleu2": 1.435671836611194e-05,
+        "bleu3": 9.93242240643695e-06,
+        "bleu4": 8.07337603138401e-06,
+        "bert_precision": 0.8350512981414795,
+        "bert_recall": 0.8097391724586487,
+        "bert_f1": 0.8222004771232605,
+        "meteor": 0.0,
+        "sbert_similarity": 0.2537226378917694
+      }
+    },
+    {
+      "sample_id": 3,
+      "question": "What kind of job is Joanna beginning to preform the duties of because of her movie scripts?",
+      "prediction": "acting",
+      "reference": "filmmaker.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8655579090118408,
+        "bert_recall": 0.8666682243347168,
+        "bert_f1": 0.8661127090454102,
+        "meteor": 0.0,
+        "sbert_similarity": 0.5573679804801941
+      }
+    },
+    {
+      "sample_id": 3,
+      "question": "What state did Nate visit?",
+      "prediction": "The context does not specify a state Nate visited.",
+      "reference": "Florida",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8306698203086853,
+        "bert_recall": 0.8490022420883179,
+        "bert_f1": 0.8397360444068909,
+        "meteor": 0.0,
+        "sbert_similarity": 0.20022843778133392
+      }
+    }
+  ]
+}

@@ -13,8 +13,8 @@ qwen2.5-3b,MultiHop,10,f1,21.08,12.57,8.51,0.0,False,False
 qwen2.5-3b,MultiHop,10,bleu1,13.4,9.01,4.39,0.0,False,False
 qwen2.5-3b,Temporal,10,f1,23.64,27.59,-3.95,0.0,False,False
 qwen2.5-3b,Temporal,10,bleu1,18.98,25.07,-6.09,0.0,False,False
-qwen2.5-3b,OpenDom,50,f1,9.28,7.12,2.16,,False,True
-qwen2.5-3b,OpenDom,50,bleu1,8.87,7.28,1.59,,False,True
+qwen2.5-3b,OpenDom,50,f1,10.07,7.12,2.95,0.0,False,False
+qwen2.5-3b,OpenDom,50,bleu1,9.64,7.28,2.36,0.0,False,False
 qwen2.5-3b,SingleHop,10,f1,30.74,17.23,13.51,0.0,False,False
 qwen2.5-3b,SingleHop,10,bleu1,26.25,13.12,13.13,0.0,False,False
 qwen2.5-3b,Advers,10,f1,33.44,27.91,5.53,0.0,False,False

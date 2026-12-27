@@ -1,0 +1,420 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "dataset": "/home/onyxia/work/A-Mem_reproduce/a_mem/data/locomo10.json",
+  "memory_layer": "robust",
+  "total_questions": 7,
+  "category_distribution": {
+    "3": 7
+  },
+  "aggregate_metrics": {
+    "overall": {
+      "exact_match": {
+        "mean": 0.14285714285714285,
+        "std": 0.37796447300922725,
+        "median": 0,
+        "min": 0,
+        "max": 1,
+        "count": 7
+      },
+      "f1": {
+        "mean": 0.15384615384615385,
+        "std": 0.37421844921349806,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 7
+      },
+      "rouge1_f": {
+        "mean": 0.164021164021164,
+        "std": 0.37274371849653004,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 7
+      },
+      "rouge2_f": {
+        "mean": 0.0,
+        "std": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "count": 7
+      },
+      "rougeL_f": {
+        "mean": 0.164021164021164,
+        "std": 0.37274371849653004,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 7
+      },
+      "bleu1": {
+        "mean": 0.15584415584415584,
+        "std": 0.3737763717417307,
+        "median": 0,
+        "min": 0,
+        "max": 1.0,
+        "count": 7
+      },
+      "bleu2": {
+        "mean": 0.048147717925892855,
+        "std": 0.11846622672207824,
+        "median": 0,
+        "min": 0,
+        "max": 0.316227766016838,
+        "count": 7
+      },
+      "bleu3": {
+        "mean": 0.03318379436464743,
+        "std": 0.08199328288706913,
+        "median": 0,
+        "min": 0,
+        "max": 0.2187761623949553,
+        "count": 7
+      },
+      "bleu4": {
+        "mean": 0.026879878430873246,
+        "std": 0.06667310228453686,
+        "median": 0,
+        "min": 0,
+        "max": 0.1778279410038923,
+        "count": 7
+      },
+      "bert_precision": {
+        "mean": 0.8890101824487958,
+        "std": 0.05319680837364399,
+        "median": 0.8903258442878723,
+        "min": 0.8034679889678955,
+        "max": 0.9531915783882141,
+        "count": 7
+      },
+      "bert_recall": {
+        "mean": 0.8852436372212001,
+        "std": 0.05105857499859512,
+        "median": 0.8640679121017456,
+        "min": 0.8316124677658081,
+        "max": 0.9531915783882141,
+        "count": 7
+      },
+      "bert_f1": {
+        "mean": 0.8868995990071978,
+        "std": 0.050133942604594015,
+        "median": 0.8732536435127258,
+        "min": 0.8246152400970459,
+        "max": 0.9531915783882141,
+        "count": 7
+      },
+      "meteor": {
+        "mean": 0.08013937282229965,
+        "std": 0.18653051200391993,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.5,
+        "count": 7
+      },
+      "sbert_similarity": {
+        "mean": 0.412411772779056,
+        "std": 0.35173274920180486,
+        "median": 0.3482126295566559,
+        "min": 0.10050296038389206,
+        "max": 1.0,
+        "count": 7
+      }
+    },
+    "category_3": {
+      "exact_match": {
+        "mean": 0.14285714285714285,
+        "std": 0.37796447300922725,
+        "median": 0,
+        "min": 0,
+        "max": 1,
+        "count": 7
+      },
+      "f1": {
+        "mean": 0.15384615384615385,
+        "std": 0.37421844921349806,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 7
+      },
+      "rouge1_f": {
+        "mean": 0.164021164021164,
+        "std": 0.37274371849653004,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 7
+      },
+      "rouge2_f": {
+        "mean": 0.0,
+        "std": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "count": 7
+      },
+      "rougeL_f": {
+        "mean": 0.164021164021164,
+        "std": 0.37274371849653004,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 7
+      },
+      "bleu1": {
+        "mean": 0.15584415584415584,
+        "std": 0.3737763717417307,
+        "median": 0,
+        "min": 0,
+        "max": 1.0,
+        "count": 7
+      },
+      "bleu2": {
+        "mean": 0.048147717925892855,
+        "std": 0.11846622672207824,
+        "median": 0,
+        "min": 0,
+        "max": 0.316227766016838,
+        "count": 7
+      },
+      "bleu3": {
+        "mean": 0.03318379436464743,
+        "std": 0.08199328288706913,
+        "median": 0,
+        "min": 0,
+        "max": 0.2187761623949553,
+        "count": 7
+      },
+      "bleu4": {
+        "mean": 0.026879878430873246,
+        "std": 0.06667310228453686,
+        "median": 0,
+        "min": 0,
+        "max": 0.1778279410038923,
+        "count": 7
+      },
+      "bert_precision": {
+        "mean": 0.8890101824487958,
+        "std": 0.05319680837364399,
+        "median": 0.8903258442878723,
+        "min": 0.8034679889678955,
+        "max": 0.9531915783882141,
+        "count": 7
+      },
+      "bert_recall": {
+        "mean": 0.8852436372212001,
+        "std": 0.05105857499859512,
+        "median": 0.8640679121017456,
+        "min": 0.8316124677658081,
+        "max": 0.9531915783882141,
+        "count": 7
+      },
+      "bert_f1": {
+        "mean": 0.8868995990071978,
+        "std": 0.050133942604594015,
+        "median": 0.8732536435127258,
+        "min": 0.8246152400970459,
+        "max": 0.9531915783882141,
+        "count": 7
+      },
+      "meteor": {
+        "mean": 0.08013937282229965,
+        "std": 0.18653051200391993,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.5,
+        "count": 7
+      },
+      "sbert_similarity": {
+        "mean": 0.412411772779056,
+        "std": 0.35173274920180486,
+        "median": 0.3482126295566559,
+        "min": 0.10050296038389206,
+        "max": 1.0,
+        "count": 7
+      }
+    }
+  },
+  "ratio": 1.0,
+  "seed": 42,
+  "legacy_c5_reference": false,
+  "refresh_index": false,
+  "memory_scope": "conversation",
+  "pooled_notes": null,
+  "cached_samples": [],
+  "stale_cache_samples": [],
+  "llm_failures": {
+    "invalid_link": 41
+  },
+  "individual_results": [
+    {
+      "sample_id": 9,
+      "question": "Which country do Calvin and Dave want to meet in?",
+      "prediction": "Boston",
+      "reference": "United States",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8826367259025574,
+        "bert_recall": 0.8640679121017456,
+        "bert_f1": 0.8732536435127258,
+        "meteor": 0.0,
+        "sbert_similarity": 0.4904763400554657
+      }
+    },
+    {
+      "sample_id": 9,
+      "question": "Does Dave's shop employ a lot of people?",
+      "prediction": "No",
+      "reference": "Yes",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.9496128559112549,
+        "bert_recall": 0.9496128559112549,
+        "bert_f1": 0.9496128559112549,
+        "meteor": 0.0,
+        "sbert_similarity": 0.7334951758384705
+      }
+    },
+    {
+      "sample_id": 9,
+      "question": "Would Calvin enjoy performing at the Hollywood Bowl?",
+      "prediction": "Not explicitly mentioned.",
+      "reference": "Yes; because he enjoys the rush of performing onstage to large crowds",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8968517780303955,
+        "bert_recall": 0.8448089361190796,
+        "bert_f1": 0.8700527548789978,
+        "meteor": 0.0,
+        "sbert_similarity": 0.10552509874105453
+      }
+    },
+    {
+      "sample_id": 9,
+      "question": "Does Calvin wish to become more popular?",
+      "prediction": "Yes, based on the context, Calvin wishes to reach a global audience and make an impact with their music.",
+      "reference": "Yes; he want's to grow his fanbase",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.07692307692307693,
+        "rouge1_f": 0.14814814814814814,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.14814814814814814,
+        "bleu1": 0.0909090909090909,
+        "bleu2": 0.020806259464411975,
+        "bleu3": 0.013510398157576722,
+        "bleu4": 0.010331208012220438,
+        "bert_precision": 0.8903258442878723,
+        "bert_recall": 0.9065058827400208,
+        "bert_f1": 0.898343026638031,
+        "meteor": 0.06097560975609756,
+        "sbert_similarity": 0.3482126295566559
+      }
+    },
+    {
+      "sample_id": 9,
+      "question": "Does Calvin love music tours?",
+      "prediction": "That sounds awesome, Calvin!",
+      "reference": "yes",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8034679889678955,
+        "bert_recall": 0.8469058275222778,
+        "bert_f1": 0.8246152400970459,
+        "meteor": 0.0,
+        "sbert_similarity": 0.10050296038389206
+      }
+    },
+    {
+      "sample_id": 9,
+      "question": "Would Dave prefer working on a Dodge Charger or a Subaru Forester?",
+      "prediction": "Not provided in the given context",
+      "reference": "Dodge Charger",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8469845056533813,
+        "bert_recall": 0.8316124677658081,
+        "bert_f1": 0.839228093624115,
+        "meteor": 0.0,
+        "sbert_similarity": 0.1086702048778534
+      }
+    },
+    {
+      "sample_id": 9,
+      "question": "Based on the conversation, did Calvin and Dave have a meeting in Boston between August and November 2023? Answer in yes or no.",
+      "prediction": "no",
+      "reference": "No",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 1,
+        "f1": 1.0,
+        "rouge1_f": 1.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 1.0,
+        "bleu1": 1.0,
+        "bleu2": 0.316227766016838,
+        "bleu3": 0.2187761623949553,
+        "bleu4": 0.1778279410038923,
+        "bert_precision": 0.9531915783882141,
+        "bert_recall": 0.9531915783882141,
+        "bert_f1": 0.9531915783882141,
+        "meteor": 0.5,
+        "sbert_similarity": 1.0
+      }
+    }
+  ]
+}

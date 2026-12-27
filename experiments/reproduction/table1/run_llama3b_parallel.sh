@@ -9,15 +9,17 @@
 #
 # Needs HF_TOKEN in .env, from an account that accepted Meta's Llama 3.2 licence.
 # Usage, from anywhere:  experiments/reproduction/table1/run_llama3b_parallel.sh
+# Also used by run_qwen3b_opendom.sh, which sets MODEL, TAG, KS and CATEGORIES.
 # Resumable: finished conversations are kept in results/reproduction/raw/parallel/ and skipped.
 # =============================================================================
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 PYTHON="${PYTHON:-$REPO/.venv/bin/python}"
 LOGS="$REPO/logs"
-MODEL="meta-llama/Llama-3.2-3B-Instruct"
-TAG="llama3.2-3b"
-KS="10 20"
+MODEL="${MODEL:-meta-llama/Llama-3.2-3B-Instruct}"
+TAG="${TAG:-llama3.2-3b}"
+KS="${KS:-10 20}"
+CATEGORIES="${CATEGORIES:-}"         # e.g. "3" for OpenDom only; empty: all questions
 CONVS="${CONVS:-0 1 2 3 4 5 6 7 8 9}"
 JOBS="${JOBS:-5}"                    # 5 conversations use about 32 GB of memory
 PORT="${PORT:-30000}"
@@ -58,7 +60,7 @@ for ((waited = 0; ; waited += 5)); do
 done
 log "vLLM is ready"
 
-# One conversation: k=10 builds the memory, k=20 reuses it. Embeddings and metrics run on the CPU.
+# One conversation: the first k builds the memory, the next k reuses it. Embeddings and metrics run on the CPU.
 one_conv() {
     local c=$1 k
     for k in $KS; do
@@ -66,6 +68,7 @@ one_conv() {
         CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=2 TOKENIZERS_PARALLELISM=false \
             "$PYTHON" "$REPO/experiments/reproduction/table3/ablation_eval.py" \
             --variant full --model "$MODEL" --conv "$c" --k "$k" --port "$PORT" \
+            ${CATEGORIES:+--categories $CATEGORIES} \
             --work_dir "$REPO/a_mem/cached_memories_table1_$TAG" --output "$PARTS/${TAG}_k$k/conv_$c.json" \
             > "$LOGS/table1_${TAG}_k${k}_conv_$c.log" 2>&1 || return 1
         log "finished: conversation $c, k=$k"

@@ -22,7 +22,7 @@ models:
     in_plot: true
   qwen2.5-3b:
     k: {MultiHop: 10, Temporal: 10, OpenDom: 50, SingleHop: 10, Advers: 10}
-    in_plot: false                    # OpenDom is n/a: the k=50 predictions are lost
+    in_plot: true
 
 output: results/reproduction/tables/table5_amem.csv
 figure: plots/table5/table5_ours_vs_paper.png

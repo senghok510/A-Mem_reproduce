@@ -18,6 +18,10 @@
 #   VARIANTS="full" experiments/reproduction/table3/run_ablation.sh  # only some of them
 #   ROUND=3 experiments/reproduction/table3/run_ablation.sh          # another repeat
 #
+# Another model (full A-Mem is its Table 1 run, so only the other two versions are needed):
+#   MODEL=meta-llama/Llama-3.2-3B-Instruct TAG=llama3.2-3b MAX_LEN=32768 ROUND=1 \
+#       VARIANTS="no_lg_me no_me" experiments/reproduction/table3/run_ablation.sh
+#
 # Resumable: finished conversations are kept in results/reproduction/raw/ablation/ and skipped.
 # =============================================================================
 set -euo pipefail
@@ -26,8 +30,9 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 PYTHON="${PYTHON:-$REPO/.venv/bin/python}"
 LOGS="$REPO/logs"
 
-MODEL="Qwen/Qwen2.5-1.5B-Instruct"
-TAG="qwen2.5-1.5b"
+MODEL="${MODEL:-Qwen/Qwen2.5-1.5B-Instruct}"
+TAG="${TAG:-qwen2.5-1.5b}"
+MAX_LEN="${MAX_LEN:-8192}"          # context limit; use the one of the model's Table 1 run
 K=10
 ROUND="${ROUND:-2}"
 CONVS="${CONVS:-0 1 2 3 4 5 6 7 8 9}"
@@ -77,7 +82,7 @@ trap 'exit 130' INT TERM
 log "Starting vLLM: $MODEL (log: logs/vllm_ablation.log)"
 CUDA_VISIBLE_DEVICES=$GPU "$PYTHON" -m vllm.entrypoints.openai.api_server \
     --model "$MODEL" --port "$PORT" --host 127.0.0.1 --tensor-parallel-size 1 --trust-remote-code \
-    --dtype float16 --enforce-eager --gpu-memory-utilization 0.85 --max-model-len 8192 --seed "$((ROUND - 1))" \
+    --dtype float16 --enforce-eager --gpu-memory-utilization 0.85 --max-model-len "$MAX_LEN" --seed "$((ROUND - 1))" \
     > "$LOGS/vllm_ablation.log" 2>&1 &
 SERVER=$!
 for ((waited = 0; ; waited += 5)); do
@@ -88,6 +93,7 @@ for ((waited = 0; ; waited += 5)); do
 done
 log "vLLM is ready"
 
+LOGTAG=""; [ "$TAG" = "qwen2.5-1.5b" ] || LOGTAG="${TAG}_"
 SUFFIX=""; [ "$ROUND" = "1" ] || SUFFIX="_run$ROUND"
 failed=""
 finish_one() {
@@ -104,7 +110,7 @@ for v in $VARIANTS; do
     for c in $CONVS; do
         if [ -f "$out/conv_$c.json" ]; then log "already done: $v conversation $c"; continue; fi
         while [ "${#job[@]}" -ge "$JOBS" ]; do finish_one; done
-        logfile="logs/ablation_${v}${SUFFIX}_conv_$c.log"
+        logfile="logs/ablation_${LOGTAG}${v}${SUFFIX}_conv_$c.log"
         log "started: $v conversation $c (log: $logfile)"
         # Embeddings and metrics run on the CPU, because vLLM holds most of the GPU.
         CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=2 TOKENIZERS_PARALLELISM=false \
@@ -118,5 +124,5 @@ done
 while [ "${#job[@]}" -gt 0 ]; do finish_one; done
 [ -z "$failed" ] || die "failed:$failed; see their logs, then rerun to resume"
 
-"$PYTHON" "$REPO/analysis/reproduction/table3.py"
+"$PYTHON" "$REPO/analysis/reproduction/table3.py" "$TAG"
 log "Done"

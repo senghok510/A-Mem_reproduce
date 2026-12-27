@@ -1,0 +1,492 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "dataset": "/home/onyxia/work/A-Mem_reproduce/a_mem/data/locomo10.json",
+  "memory_layer": "robust",
+  "total_questions": 10,
+  "category_distribution": {
+    "3": 10
+  },
+  "aggregate_metrics": {
+    "overall": {
+      "exact_match": {
+        "mean": 0.1,
+        "std": 0.31622776601683794,
+        "median": 0.0,
+        "min": 0,
+        "max": 1,
+        "count": 10
+      },
+      "f1": {
+        "mean": 0.19166666666666665,
+        "std": 0.3558375617755528,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 10
+      },
+      "rouge1_f": {
+        "mean": 0.20277777777777778,
+        "std": 0.3508880561996078,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 10
+      },
+      "rouge2_f": {
+        "mean": 0.0,
+        "std": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "count": 10
+      },
+      "rougeL_f": {
+        "mean": 0.20277777777777778,
+        "std": 0.3508880561996078,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 10
+      },
+      "bleu1": {
+        "mean": 0.15623238856158866,
+        "std": 0.3180740330204084,
+        "median": 0.0,
+        "min": 0,
+        "max": 1.0,
+        "count": 10
+      },
+      "bleu2": {
+        "mean": 0.04973533536151615,
+        "std": 0.10052305270981443,
+        "median": 0.0,
+        "min": 0,
+        "max": 0.316227766016838,
+        "count": 10
+      },
+      "bleu3": {
+        "mean": 0.03477538222410288,
+        "std": 0.06948407365445244,
+        "median": 0.0,
+        "min": 0,
+        "max": 0.2187761623949553,
+        "count": 10
+      },
+      "bleu4": {
+        "mean": 0.02842606673645388,
+        "std": 0.056457678729908076,
+        "median": 0.0,
+        "min": 0,
+        "max": 0.1778279410038923,
+        "count": 10
+      },
+      "bert_precision": {
+        "mean": 0.8981210589408875,
+        "std": 0.03358320781451053,
+        "median": 0.8883314728736877,
+        "min": 0.8601637482643127,
+        "max": 0.9575740694999695,
+        "count": 10
+      },
+      "bert_recall": {
+        "mean": 0.8899047195911407,
+        "std": 0.03795451570164668,
+        "median": 0.8914079964160919,
+        "min": 0.8340746164321899,
+        "max": 0.9575740694999695,
+        "count": 10
+      },
+      "bert_f1": {
+        "mean": 0.8938616812229156,
+        "std": 0.034101903994350403,
+        "median": 0.8871994614601135,
+        "min": 0.8492806553840637,
+        "max": 0.9575740694999695,
+        "count": 10
+      },
+      "meteor": {
+        "mean": 0.07631578947368421,
+        "std": 0.1702974783960278,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.5,
+        "count": 10
+      },
+      "sbert_similarity": {
+        "mean": 0.5203098841011524,
+        "std": 0.30109864095010463,
+        "median": 0.5538051724433899,
+        "min": 0.09684611111879349,
+        "max": 0.9999999403953552,
+        "count": 10
+      }
+    },
+    "category_3": {
+      "exact_match": {
+        "mean": 0.1,
+        "std": 0.31622776601683794,
+        "median": 0.0,
+        "min": 0,
+        "max": 1,
+        "count": 10
+      },
+      "f1": {
+        "mean": 0.19166666666666665,
+        "std": 0.3558375617755528,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 10
+      },
+      "rouge1_f": {
+        "mean": 0.20277777777777778,
+        "std": 0.3508880561996078,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 10
+      },
+      "rouge2_f": {
+        "mean": 0.0,
+        "std": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "count": 10
+      },
+      "rougeL_f": {
+        "mean": 0.20277777777777778,
+        "std": 0.3508880561996078,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 10
+      },
+      "bleu1": {
+        "mean": 0.15623238856158866,
+        "std": 0.3180740330204084,
+        "median": 0.0,
+        "min": 0,
+        "max": 1.0,
+        "count": 10
+      },
+      "bleu2": {
+        "mean": 0.04973533536151615,
+        "std": 0.10052305270981443,
+        "median": 0.0,
+        "min": 0,
+        "max": 0.316227766016838,
+        "count": 10
+      },
+      "bleu3": {
+        "mean": 0.03477538222410288,
+        "std": 0.06948407365445244,
+        "median": 0.0,
+        "min": 0,
+        "max": 0.2187761623949553,
+        "count": 10
+      },
+      "bleu4": {
+        "mean": 0.02842606673645388,
+        "std": 0.056457678729908076,
+        "median": 0.0,
+        "min": 0,
+        "max": 0.1778279410038923,
+        "count": 10
+      },
+      "bert_precision": {
+        "mean": 0.8981210589408875,
+        "std": 0.03358320781451053,
+        "median": 0.8883314728736877,
+        "min": 0.8601637482643127,
+        "max": 0.9575740694999695,
+        "count": 10
+      },
+      "bert_recall": {
+        "mean": 0.8899047195911407,
+        "std": 0.03795451570164668,
+        "median": 0.8914079964160919,
+        "min": 0.8340746164321899,
+        "max": 0.9575740694999695,
+        "count": 10
+      },
+      "bert_f1": {
+        "mean": 0.8938616812229156,
+        "std": 0.034101903994350403,
+        "median": 0.8871994614601135,
+        "min": 0.8492806553840637,
+        "max": 0.9575740694999695,
+        "count": 10
+      },
+      "meteor": {
+        "mean": 0.07631578947368421,
+        "std": 0.1702974783960278,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.5,
+        "count": 10
+      },
+      "sbert_similarity": {
+        "mean": 0.5203098841011524,
+        "std": 0.30109864095010463,
+        "median": 0.5538051724433899,
+        "min": 0.09684611111879349,
+        "max": 0.9999999403953552,
+        "count": 10
+      }
+    }
+  },
+  "ratio": 1.0,
+  "seed": 42,
+  "legacy_c5_reference": false,
+  "refresh_index": false,
+  "memory_scope": "conversation",
+  "pooled_notes": null,
+  "cached_samples": [],
+  "stale_cache_samples": [],
+  "llm_failures": {
+    "invalid_link": 48
+  },
+  "individual_results": [
+    {
+      "sample_id": 7,
+      "question": "In what country did Jolene's mother buy her the pendant?",
+      "prediction": "Paris",
+      "reference": "In France",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.9166306257247925,
+        "bert_recall": 0.9159747362136841,
+        "bert_f1": 0.9163025617599487,
+        "meteor": 0.0,
+        "sbert_similarity": 0.6891964673995972
+      }
+    },
+    {
+      "sample_id": 7,
+      "question": "Is Deborah married?",
+      "prediction": "Yes, Deborah says she has been married.",
+      "reference": "yes",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.25,
+        "rouge1_f": 0.25,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.25,
+        "bleu1": 0.11111111111111109,
+        "bleu2": 0.03726779962499649,
+        "bleu3": 0.028067124621919234,
+        "bleu4": 0.023980296761827107,
+        "bert_precision": 0.8601637482643127,
+        "bert_recall": 0.8831075429916382,
+        "bert_f1": 0.871484637260437,
+        "meteor": 0.0,
+        "sbert_similarity": 0.15954087674617767
+      }
+    },
+    {
+      "sample_id": 7,
+      "question": "In what country did Jolene buy snake Seraphim?",
+      "prediction": "Paris",
+      "reference": "In France",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.9166306257247925,
+        "bert_recall": 0.9159747362136841,
+        "bert_f1": 0.9163025617599487,
+        "meteor": 0.0,
+        "sbert_similarity": 0.6891964673995972
+      }
+    },
+    {
+      "sample_id": 7,
+      "question": "Why did Jolene sometimes put off doing yoga?",
+      "prediction": "Sometimes, Jolene put off doing yoga because she was overwhelmed.",
+      "reference": "She's more interested in playing video games",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.11111111111111112,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.11111111111111112,
+        "bleu1": 0.08333333333333333,
+        "bleu2": 0.027524094128159027,
+        "bleu3": 0.020427282860665447,
+        "bleu4": 0.017033186037639283,
+        "bert_precision": 0.8869398236274719,
+        "bert_recall": 0.8725990653038025,
+        "bert_f1": 0.8797110319137573,
+        "meteor": 0.0,
+        "sbert_similarity": 0.1940528005361557
+      }
+    },
+    {
+      "sample_id": 7,
+      "question": "In what country was Jolene during summer 2022?",
+      "prediction": "Bogota",
+      "reference": "Colombia",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.86613529920578,
+        "bert_recall": 0.8785645365715027,
+        "bert_f1": 0.8723056316375732,
+        "meteor": 0.0,
+        "sbert_similarity": 0.8216900825500488
+      }
+    },
+    {
+      "sample_id": 7,
+      "question": "How old is Jolene?",
+      "prediction": "Jolene is 5 years old.",
+      "reference": "likely no more than 30; since she's in school",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.880878210067749,
+        "bert_recall": 0.8346508145332336,
+        "bert_f1": 0.8571417331695557,
+        "meteor": 0.0,
+        "sbert_similarity": 0.44496574997901917
+      }
+    },
+    {
+      "sample_id": 7,
+      "question": "Does Deborah live close to the beach or the mountains?",
+      "prediction": "Beach",
+      "reference": "beach",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 1,
+        "f1": 1.0,
+        "rouge1_f": 1.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 1.0,
+        "bleu1": 1.0,
+        "bleu2": 0.316227766016838,
+        "bleu3": 0.2187761623949553,
+        "bleu4": 0.1778279410038923,
+        "bert_precision": 0.9575740694999695,
+        "bert_recall": 0.9575740694999695,
+        "bert_f1": 0.9575740694999695,
+        "meteor": 0.5,
+        "sbert_similarity": 0.9999999403953552
+      }
+    },
+    {
+      "sample_id": 7,
+      "question": "Which US state did Jolene visit during her internship?",
+      "prediction": "Not specified in the context.",
+      "reference": "Alaska",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8650514483451843,
+        "bert_recall": 0.8340746164321899,
+        "bert_f1": 0.8492806553840637,
+        "meteor": 0.0,
+        "sbert_similarity": 0.09684611111879349
+      }
+    },
+    {
+      "sample_id": 7,
+      "question": "Is the friend who wrote Deborah the motivational quote no longer alive?",
+      "prediction": "Yes",
+      "reference": "likely yes",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.6666666666666666,
+        "rouge1_f": 0.6666666666666666,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.6666666666666666,
+        "bleu1": 0.36787944117144233,
+        "bleu2": 0.11633369384516798,
+        "bleu3": 0.08048325236348887,
+        "bleu4": 0.06541924356118012,
+        "bert_precision": 0.9414836168289185,
+        "bert_recall": 0.9068186283111572,
+        "bert_f1": 0.9238260388374329,
+        "meteor": 0.2631578947368421,
+        "sbert_similarity": 0.6378452181816101
+      }
+    },
+    {
+      "sample_id": 7,
+      "question": "What card game is Deborah talking about?",
+      "prediction": "The card game about cats",
+      "reference": "Exploding Kittens",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8897231221199036,
+        "bert_recall": 0.8997084498405457,
+        "bert_f1": 0.8946878910064697,
+        "meteor": 0.0,
+        "sbert_similarity": 0.4697651267051697
+      }
+    }
+  ]
+}

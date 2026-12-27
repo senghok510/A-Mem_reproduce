@@ -1,0 +1,564 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "dataset": "/home/onyxia/work/A-Mem_reproduce/a_mem/data/locomo10.json",
+  "memory_layer": "robust",
+  "total_questions": 13,
+  "category_distribution": {
+    "3": 13
+  },
+  "aggregate_metrics": {
+    "overall": {
+      "exact_match": {
+        "mean": 0.15384615384615385,
+        "std": 0.3755338080994054,
+        "median": 0,
+        "min": 0,
+        "max": 1,
+        "count": 13
+      },
+      "f1": {
+        "mean": 0.2743114950419408,
+        "std": 0.3575386343901817,
+        "median": 0.10810810810810811,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 13
+      },
+      "rouge1_f": {
+        "mean": 0.30267052659854693,
+        "std": 0.352062980742157,
+        "median": 0.20833333333333334,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 13
+      },
+      "rouge2_f": {
+        "mean": 0.12414602333203553,
+        "std": 0.27213789682442885,
+        "median": 0.043478260869565216,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 13
+      },
+      "rougeL_f": {
+        "mean": 0.28858777926548157,
+        "std": 0.3501582911016921,
+        "median": 0.20833333333333334,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 13
+      },
+      "bleu1": {
+        "mean": 0.2605536398554197,
+        "std": 0.3542494723052842,
+        "median": 0.15798725645429065,
+        "min": 0,
+        "max": 1.0,
+        "count": 13
+      },
+      "bleu2": {
+        "mean": 0.15738216271309136,
+        "std": 0.27659349456863686,
+        "median": 0.03698346391987568,
+        "min": 0,
+        "max": 1.0,
+        "count": 13
+      },
+      "bleu3": {
+        "mean": 0.1301644210539689,
+        "std": 0.2747827444951765,
+        "median": 0.021746183544139704,
+        "min": 0,
+        "max": 1.0,
+        "count": 13
+      },
+      "bleu4": {
+        "mean": 0.11717365238826717,
+        "std": 0.27368985848171423,
+        "median": 0.01605871689721821,
+        "min": 0,
+        "max": 1.0,
+        "count": 13
+      },
+      "bert_precision": {
+        "mean": 0.9121136252696698,
+        "std": 0.05157684475998702,
+        "median": 0.9164329767227173,
+        "min": 0.8377259373664856,
+        "max": 1.0000001192092896,
+        "count": 13
+      },
+      "bert_recall": {
+        "mean": 0.9042251751973078,
+        "std": 0.054994486990128474,
+        "median": 0.9028854966163635,
+        "min": 0.8096333742141724,
+        "max": 1.0000001192092896,
+        "count": 13
+      },
+      "bert_f1": {
+        "mean": 0.9080521005850571,
+        "std": 0.05253333252523136,
+        "median": 0.9105985164642334,
+        "min": 0.8256414532661438,
+        "max": 1.0000001192092896,
+        "count": 13
+      },
+      "meteor": {
+        "mean": 0.20545447415860668,
+        "std": 0.2899748924405834,
+        "median": 0.09225092250922508,
+        "min": 0.0,
+        "max": 0.996,
+        "count": 13
+      },
+      "sbert_similarity": {
+        "mean": 0.5638583554671361,
+        "std": 0.28942853409647307,
+        "median": 0.5707914233207703,
+        "min": 0.12486952543258667,
+        "max": 1.0000001192092896,
+        "count": 13
+      }
+    },
+    "category_3": {
+      "exact_match": {
+        "mean": 0.15384615384615385,
+        "std": 0.3755338080994054,
+        "median": 0,
+        "min": 0,
+        "max": 1,
+        "count": 13
+      },
+      "f1": {
+        "mean": 0.2743114950419408,
+        "std": 0.3575386343901817,
+        "median": 0.10810810810810811,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 13
+      },
+      "rouge1_f": {
+        "mean": 0.30267052659854693,
+        "std": 0.352062980742157,
+        "median": 0.20833333333333334,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 13
+      },
+      "rouge2_f": {
+        "mean": 0.12414602333203553,
+        "std": 0.27213789682442885,
+        "median": 0.043478260869565216,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 13
+      },
+      "rougeL_f": {
+        "mean": 0.28858777926548157,
+        "std": 0.3501582911016921,
+        "median": 0.20833333333333334,
+        "min": 0.0,
+        "max": 1.0,
+        "count": 13
+      },
+      "bleu1": {
+        "mean": 0.2605536398554197,
+        "std": 0.3542494723052842,
+        "median": 0.15798725645429065,
+        "min": 0,
+        "max": 1.0,
+        "count": 13
+      },
+      "bleu2": {
+        "mean": 0.15738216271309136,
+        "std": 0.27659349456863686,
+        "median": 0.03698346391987568,
+        "min": 0,
+        "max": 1.0,
+        "count": 13
+      },
+      "bleu3": {
+        "mean": 0.1301644210539689,
+        "std": 0.2747827444951765,
+        "median": 0.021746183544139704,
+        "min": 0,
+        "max": 1.0,
+        "count": 13
+      },
+      "bleu4": {
+        "mean": 0.11717365238826717,
+        "std": 0.27368985848171423,
+        "median": 0.01605871689721821,
+        "min": 0,
+        "max": 1.0,
+        "count": 13
+      },
+      "bert_precision": {
+        "mean": 0.9121136252696698,
+        "std": 0.05157684475998702,
+        "median": 0.9164329767227173,
+        "min": 0.8377259373664856,
+        "max": 1.0000001192092896,
+        "count": 13
+      },
+      "bert_recall": {
+        "mean": 0.9042251751973078,
+        "std": 0.054994486990128474,
+        "median": 0.9028854966163635,
+        "min": 0.8096333742141724,
+        "max": 1.0000001192092896,
+        "count": 13
+      },
+      "bert_f1": {
+        "mean": 0.9080521005850571,
+        "std": 0.05253333252523136,
+        "median": 0.9105985164642334,
+        "min": 0.8256414532661438,
+        "max": 1.0000001192092896,
+        "count": 13
+      },
+      "meteor": {
+        "mean": 0.20545447415860668,
+        "std": 0.2899748924405834,
+        "median": 0.09225092250922508,
+        "min": 0.0,
+        "max": 0.996,
+        "count": 13
+      },
+      "sbert_similarity": {
+        "mean": 0.5638583554671361,
+        "std": 0.28942853409647307,
+        "median": 0.5707914233207703,
+        "min": 0.12486952543258667,
+        "max": 1.0000001192092896,
+        "count": 13
+      }
+    }
+  },
+  "ratio": 1.0,
+  "seed": 42,
+  "legacy_c5_reference": false,
+  "refresh_index": false,
+  "memory_scope": "conversation",
+  "pooled_notes": null,
+  "cached_samples": [],
+  "stale_cache_samples": [],
+  "llm_failures": {
+    "invalid_link": 27
+  },
+  "individual_results": [
+    {
+      "sample_id": 8,
+      "question": "Which country was Evan visiting in May 2023?",
+      "prediction": "Canada",
+      "reference": "Canada",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 1,
+        "f1": 1.0,
+        "rouge1_f": 1.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 1.0,
+        "bleu1": 1.0,
+        "bleu2": 0.316227766016838,
+        "bleu3": 0.2187761623949553,
+        "bleu4": 0.1778279410038923,
+        "bert_precision": 1.0000001192092896,
+        "bert_recall": 1.0000001192092896,
+        "bert_f1": 1.0000001192092896,
+        "meteor": 0.5,
+        "sbert_similarity": 1.0000001192092896
+      }
+    },
+    {
+      "sample_id": 8,
+      "question": "Which type of vacation would Evan prefer with his family, walking tours in metropolitan cities or camping trip in the outdoors?",
+      "prediction": "Camping trip in the outdoors",
+      "reference": "camping trip in the outdoors",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 1,
+        "f1": 1.0,
+        "rouge1_f": 1.0,
+        "rouge2_f": 1.0,
+        "rougeL_f": 1.0,
+        "bleu1": 1.0,
+        "bleu2": 1.0,
+        "bleu3": 1.0,
+        "bleu4": 1.0,
+        "bert_precision": 0.992470383644104,
+        "bert_recall": 0.992470383644104,
+        "bert_f1": 0.992470383644104,
+        "meteor": 0.996,
+        "sbert_similarity": 1.0
+      }
+    },
+    {
+      "sample_id": 8,
+      "question": "Considering their conversations and personal growth, what advice might Evan and Sam give to someone facing a major life transition or challenge?",
+      "prediction": "Focus on progress over perfection, stay supported, and embrace small steps.",
+      "reference": "Evan and Sam would likely advise embracing small, consistent changes\u200b\u200b, finding stress-relieving activities like hiking\u200b\u200b, painting, and road trips\u200b\u200b, and the importance of friendship and support in navigating challenges\u200b\u200b.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.10810810810810811,
+        "rouge1_f": 0.1951219512195122,
+        "rouge2_f": 0.05128205128205129,
+        "rougeL_f": 0.14634146341463417,
+        "bleu1": 0.07968934291015352,
+        "bleu2": 0.03698346391987568,
+        "bleu3": 0.014036699719212984,
+        "bleu4": 0.008474994956625057,
+        "bert_precision": 0.900333046913147,
+        "bert_recall": 0.8505733609199524,
+        "bert_f1": 0.8747460842132568,
+        "meteor": 0.03676470588235294,
+        "sbert_similarity": 0.3469870686531067
+      }
+    },
+    {
+      "sample_id": 8,
+      "question": "In light of the health and dietary changes discussed, what would be an appropriate gift for both Evan and Sam to encourage their healthy lifestyles?",
+      "prediction": "A set of healthy recipe books and a fitness tracker",
+      "reference": "a cookbook with healthy recipes or a subscription to a healthy meal delivery service.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.19999999999999998,
+        "rouge1_f": 0.3333333333333333,
+        "rouge2_f": 0.09090909090909093,
+        "rougeL_f": 0.3333333333333333,
+        "bleu1": 0.18195919791379003,
+        "bleu2": 0.03501806396568503,
+        "bleu3": 0.021746183544139704,
+        "bleu4": 0.016847111051295396,
+        "bert_precision": 0.9098405838012695,
+        "bert_recall": 0.9113577604293823,
+        "bert_f1": 0.9105985164642334,
+        "meteor": 0.14705882352941174,
+        "sbert_similarity": 0.7380378842353821
+      }
+    },
+    {
+      "sample_id": 8,
+      "question": "What electronic device could Evan gift Sam to help him keep up with his fitness goals?",
+      "prediction": "smart watch",
+      "reference": "fitness tracker",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.9191735982894897,
+        "bert_recall": 0.9008417725563049,
+        "bert_f1": 0.9099153280258179,
+        "meteor": 0.0,
+        "sbert_similarity": 0.44481953978538513
+      }
+    },
+    {
+      "sample_id": 8,
+      "question": "How might Evan and Sam's experiences with health and lifestyle changes influence their approach to stress and challenges?",
+      "prediction": "Their experiences may encourage a focus on small, consistent steps and a supportive network to handle stress and challenges.",
+      "reference": "Their experiences likely lead them to view challenges as opportunities for growth and change. They both have embraced healthier lifestyles, indicating a proactive approach to managing stress and challenges.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.3255813953488372,
+        "rouge1_f": 0.3333333333333333,
+        "rouge2_f": 0.13043478260869565,
+        "rougeL_f": 0.3333333333333333,
+        "bleu1": 0.2820285791885204,
+        "bleu2": 0.18277540912611887,
+        "bleu3": 0.12967944877572557,
+        "bleu4": 0.09098421698562889,
+        "bert_precision": 0.9164329767227173,
+        "bert_recall": 0.9075479507446289,
+        "bert_f1": 0.9119688272476196,
+        "meteor": 0.25083705357142855,
+        "sbert_similarity": 0.657161295413971
+      }
+    },
+    {
+      "sample_id": 8,
+      "question": "What role does nature and the outdoors play in Evan and Sam's mental well-being?",
+      "prediction": "Nature and the outdoors help calm and revive the soul, provide peace and clarity, and bring happiness and fulfillment.",
+      "reference": "Nature and outdoor activities seem to be significant stress relievers and sources of joy for both Evan and Sam. These activities likely contribute positively to their mental well-being.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.10526315789473685,
+        "rouge1_f": 0.20833333333333334,
+        "rouge2_f": 0.043478260869565216,
+        "rougeL_f": 0.20833333333333334,
+        "bleu1": 0.15798725645429065,
+        "bleu2": 0.07231672469688845,
+        "bleu3": 0.027168338822452683,
+        "bleu4": 0.01605871689721821,
+        "bert_precision": 0.8998834490776062,
+        "bert_recall": 0.8878111243247986,
+        "bert_f1": 0.893806517124176,
+        "meteor": 0.09225092250922508,
+        "sbert_similarity": 0.5707914233207703
+      }
+    },
+    {
+      "sample_id": 8,
+      "question": "How often does Sam get health checkups?",
+      "prediction": "Not explicitly stated in the provided context.",
+      "reference": "every three months",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8418864011764526,
+        "bert_recall": 0.851566731929779,
+        "bert_f1": 0.8466989398002625,
+        "meteor": 0.0,
+        "sbert_similarity": 0.12486952543258667
+      }
+    },
+    {
+      "sample_id": 8,
+      "question": "How do Evan and Sam use creative outlets to cope with life's challenges?",
+      "prediction": "Creative outlets like art and hiking are used to cope with life's challenges.",
+      "reference": "Evan and Sam use creative activities, like painting and writing, as therapeutic tools to express themselves and cope with stress.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.3870967741935484,
+        "rouge1_f": 0.4117647058823529,
+        "rouge2_f": 0.0625,
+        "rougeL_f": 0.3529411764705882,
+        "bleu1": 0.2737682357713481,
+        "bleu2": 0.1071064559002572,
+        "bleu3": 0.03831112948499536,
+        "bleu4": 0.022429253169510274,
+        "bert_precision": 0.9210214614868164,
+        "bert_recall": 0.9028854966163635,
+        "bert_f1": 0.911863386631012,
+        "meteor": 0.24849317965528178,
+        "sbert_similarity": 0.5561789870262146
+      }
+    },
+    {
+      "sample_id": 8,
+      "question": "What challenges does Sam face in his quest for a healthier lifestyle, and how does he address them?",
+      "prediction": "Sam faces challenges like health issues, dietary cravings, and lack of motivation. He addresses them by trying new hobbies, reducing unhealthy foods, and finding an enjoyable exercise partner.",
+      "reference": "Sam faces challenges like maintaining motivation and making dietary changes. He addresses them by enrolling in cooking classes and seeking support from friends like Evan.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.44000000000000006,
+        "rouge1_f": 0.4528301886792452,
+        "rouge2_f": 0.23529411764705882,
+        "rougeL_f": 0.3773584905660378,
+        "bleu1": 0.4117647058823529,
+        "bleu2": 0.2955402316445243,
+        "bleu3": 0.24241951096011377,
+        "bleu4": 0.1906352469833031,
+        "bert_precision": 0.9209188222885132,
+        "bert_recall": 0.9195703268051147,
+        "bert_f1": 0.9202440977096558,
+        "meteor": 0.3995034789141868,
+        "sbert_similarity": 0.8117880821228027
+      }
+    },
+    {
+      "sample_id": 8,
+      "question": "Which US state was Sam travelling in during October 2023?",
+      "prediction": "Canada",
+      "reference": "California",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.9554948806762695,
+        "bert_recall": 0.9554948806762695,
+        "bert_f1": 0.9554948806762695,
+        "meteor": 0.0,
+        "sbert_similarity": 0.667705237865448
+      }
+    },
+    {
+      "sample_id": 8,
+      "question": "Does Evan live close to a beach or mountains?",
+      "prediction": "No",
+      "reference": "beach",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8422954678535461,
+        "bert_recall": 0.8096333742141724,
+        "bert_f1": 0.8256414532661438,
+        "meteor": 0.0,
+        "sbert_similarity": 0.16582228243350983
+      }
+    },
+    {
+      "sample_id": 8,
+      "question": "Which major holiday season conincides with Evan's wedding?",
+      "prediction": "wedding on 6 January, 2024",
+      "reference": "Christmas",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8377259373664856,
+        "bert_recall": 0.8651739954948425,
+        "bert_f1": 0.8512287735939026,
+        "meteor": 0.0,
+        "sbert_similarity": 0.24599717557430267
+      }
+    }
+  ]
+}

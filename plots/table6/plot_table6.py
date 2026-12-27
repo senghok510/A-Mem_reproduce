@@ -27,8 +27,6 @@ CSV_PATH = ROOT / "results" / "reproduction" / "tables" / "table6_amem.csv"
 OUT = Path(__file__).resolve().parent / "table6_ours_vs_paper.png"
 
 CATEGORIES = ["MultiHop", "Temporal", "OpenDom", "SingleHop", "Advers"]
-# Left out of the figure: its OpenDom score needs the lost k=50 run. Still in the CSV.
-EXCLUDE = {"qwen2.5-3b"}
 METRICS = [("METEOR", "meteor"), ("SBERT similarity", "sbert")]
 
 # Same colours as plots/table1/plot_table1.py, so "ours" and "paper" look alike in both figures
@@ -38,14 +36,13 @@ WIDTH = 0.38
 
 
 def load() -> dict[str, dict[str, dict[str, str]]]:
-    """{model: {"ours": csv row, "paper": csv row}}, in file order, without EXCLUDE."""
+    """{model: {"ours": csv row, "paper": csv row}}, in file order."""
     if not CSV_PATH.exists():
         sys.exit(f"{CSV_PATH.relative_to(ROOT)} not found; run experiments/reproduction/table6/run_table6.sh first")
     table: dict = {}
     with CSV_PATH.open(newline="") as f:
         for row in csv.DictReader(f):
-            if row["model"] not in EXCLUDE:
-                table.setdefault(row["model"], {})[row["source"]] = row
+            table.setdefault(row["model"], {})[row["source"]] = row
     return table
 
 

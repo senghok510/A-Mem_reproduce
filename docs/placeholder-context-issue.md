@@ -68,6 +68,8 @@ The old context is not kept anywhere.
 | Without evolution (`no_me`, rounds 2 and 3) | 5,882 each | 0 |
 | Without links and evolution (`no_lg_me`, rounds 1 to 3) | 5,882 each | 0 |
 
+**Qwen2.5-3B has it too.** After its k=50 rerun, 1,679 of 5,882 notes (29%) have exactly this text as their context. About 1,000 notes also have the prompt's example tags, `tag1`, `tag2` and `tag3`.
+
 **Llama-3.2-3B does not have this problem.** In its full A-Mem memories from the Table 1 run, 0 of 5,882 notes contain the example text. We did not record how often it chose to rewrite old notes, so we cannot say whether it writes better contexts or rewrites less often.
 
 For Qwen2.5-1.5B, it appears only when old notes can be rewritten, and it affects every conversation (round 2):
@@ -106,7 +108,7 @@ The authors' other version (`memory_layer.py`, strict JSON) uses a different pro
 
 - **Does it lower the scores?** The final context is shown to the model when it answers. Over rounds 2 and 3, `no_me` and `full` did not differ measurably (-0.1 ±1.0 F1 over all non-Adversarial questions). That compares evolution as a whole, so it does not isolate this problem.
 - **Was the Table 1 run affected?** Probably for Qwen2.5-1.5B, since it used the same code, model and settings. Its memory files are gone, so we cannot check.
-- **Are other models affected?** Llama-3.2-3B is not. Qwen2.5-3B, Llama-3.2-1B and the GPT models used in the paper were not checked.
+- **Are other models affected?** Qwen2.5-3B is, Llama-3.2-3B is not. Llama-3.2-1B and the GPT models used in the paper were not checked.
 
 ## Ideas for a fix
 

@@ -1,0 +1,564 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "dataset": "/home/onyxia/work/A-Mem_reproduce/a_mem/data/locomo10.json",
+  "memory_layer": "robust",
+  "total_questions": 13,
+  "category_distribution": {
+    "3": 13
+  },
+  "aggregate_metrics": {
+    "overall": {
+      "exact_match": {
+        "mean": 0,
+        "std": 0.0,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "count": 13
+      },
+      "f1": {
+        "mean": 0.0779074043541774,
+        "std": 0.08994510242759927,
+        "median": 0.07407407407407407,
+        "min": 0.0,
+        "max": 0.25,
+        "count": 13
+      },
+      "rouge1_f": {
+        "mean": 0.13177162935108375,
+        "std": 0.14353723117513045,
+        "median": 0.14285714285714285,
+        "min": 0.0,
+        "max": 0.5,
+        "count": 13
+      },
+      "rouge2_f": {
+        "mean": 0.032329988851727984,
+        "std": 0.09357910265968032,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.33333333333333337,
+        "count": 13
+      },
+      "rougeL_f": {
+        "mean": 0.1268088501947562,
+        "std": 0.14233358641414126,
+        "median": 0.12903225806451613,
+        "min": 0.0,
+        "max": 0.5,
+        "count": 13
+      },
+      "bleu1": {
+        "mean": 0.08852232819016176,
+        "std": 0.09146493788245062,
+        "median": 0.0820849986238988,
+        "min": 0,
+        "max": 0.2857142857142857,
+        "count": 13
+      },
+      "bleu2": {
+        "mean": 0.03697046151047887,
+        "std": 0.041271368469440496,
+        "median": 0.018569533817705194,
+        "min": 0,
+        "max": 0.11180339887498951,
+        "count": 13
+      },
+      "bleu3": {
+        "mean": 0.0199853467386679,
+        "std": 0.02055052549678035,
+        "median": 0.012523428510015045,
+        "min": 0,
+        "max": 0.047098549390932394,
+        "count": 13
+      },
+      "bleu4": {
+        "mean": 0.014863597177185882,
+        "std": 0.015645218304805506,
+        "median": 0.010182425646195498,
+        "min": 0,
+        "max": 0.040824829046386304,
+        "count": 13
+      },
+      "bert_precision": {
+        "mean": 0.8678573415829585,
+        "std": 0.028077409633640988,
+        "median": 0.8632205724716187,
+        "min": 0.8337646126747131,
+        "max": 0.9465831518173218,
+        "count": 13
+      },
+      "bert_recall": {
+        "mean": 0.8605258189714872,
+        "std": 0.035241940239579404,
+        "median": 0.8617444634437561,
+        "min": 0.8017058968544006,
+        "max": 0.9258407354354858,
+        "count": 13
+      },
+      "bert_f1": {
+        "mean": 0.8639005055794349,
+        "std": 0.02738357081193796,
+        "median": 0.8579504489898682,
+        "min": 0.8284664750099182,
+        "max": 0.9136600494384766,
+        "count": 13
+      },
+      "meteor": {
+        "mean": 0.05667334186151434,
+        "std": 0.07335620160594494,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.20408163265306123,
+        "count": 13
+      },
+      "sbert_similarity": {
+        "mean": 0.37060700815457565,
+        "std": 0.21404574805051707,
+        "median": 0.3299867510795593,
+        "min": 0.10824941098690033,
+        "max": 0.7252469062805176,
+        "count": 13
+      }
+    },
+    "category_3": {
+      "exact_match": {
+        "mean": 0,
+        "std": 0.0,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "count": 13
+      },
+      "f1": {
+        "mean": 0.0779074043541774,
+        "std": 0.08994510242759927,
+        "median": 0.07407407407407407,
+        "min": 0.0,
+        "max": 0.25,
+        "count": 13
+      },
+      "rouge1_f": {
+        "mean": 0.13177162935108375,
+        "std": 0.14353723117513045,
+        "median": 0.14285714285714285,
+        "min": 0.0,
+        "max": 0.5,
+        "count": 13
+      },
+      "rouge2_f": {
+        "mean": 0.032329988851727984,
+        "std": 0.09357910265968032,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.33333333333333337,
+        "count": 13
+      },
+      "rougeL_f": {
+        "mean": 0.1268088501947562,
+        "std": 0.14233358641414126,
+        "median": 0.12903225806451613,
+        "min": 0.0,
+        "max": 0.5,
+        "count": 13
+      },
+      "bleu1": {
+        "mean": 0.08852232819016176,
+        "std": 0.09146493788245062,
+        "median": 0.0820849986238988,
+        "min": 0,
+        "max": 0.2857142857142857,
+        "count": 13
+      },
+      "bleu2": {
+        "mean": 0.03697046151047887,
+        "std": 0.041271368469440496,
+        "median": 0.018569533817705194,
+        "min": 0,
+        "max": 0.11180339887498951,
+        "count": 13
+      },
+      "bleu3": {
+        "mean": 0.0199853467386679,
+        "std": 0.02055052549678035,
+        "median": 0.012523428510015045,
+        "min": 0,
+        "max": 0.047098549390932394,
+        "count": 13
+      },
+      "bleu4": {
+        "mean": 0.014863597177185882,
+        "std": 0.015645218304805506,
+        "median": 0.010182425646195498,
+        "min": 0,
+        "max": 0.040824829046386304,
+        "count": 13
+      },
+      "bert_precision": {
+        "mean": 0.8678573415829585,
+        "std": 0.028077409633640988,
+        "median": 0.8632205724716187,
+        "min": 0.8337646126747131,
+        "max": 0.9465831518173218,
+        "count": 13
+      },
+      "bert_recall": {
+        "mean": 0.8605258189714872,
+        "std": 0.035241940239579404,
+        "median": 0.8617444634437561,
+        "min": 0.8017058968544006,
+        "max": 0.9258407354354858,
+        "count": 13
+      },
+      "bert_f1": {
+        "mean": 0.8639005055794349,
+        "std": 0.02738357081193796,
+        "median": 0.8579504489898682,
+        "min": 0.8284664750099182,
+        "max": 0.9136600494384766,
+        "count": 13
+      },
+      "meteor": {
+        "mean": 0.05667334186151434,
+        "std": 0.07335620160594494,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.20408163265306123,
+        "count": 13
+      },
+      "sbert_similarity": {
+        "mean": 0.37060700815457565,
+        "std": 0.21404574805051707,
+        "median": 0.3299867510795593,
+        "min": 0.10824941098690033,
+        "max": 0.7252469062805176,
+        "count": 13
+      }
+    }
+  },
+  "ratio": 1.0,
+  "seed": 42,
+  "legacy_c5_reference": false,
+  "refresh_index": false,
+  "memory_scope": "conversation",
+  "pooled_notes": null,
+  "cached_samples": [],
+  "stale_cache_samples": [],
+  "llm_failures": {
+    "invalid_link": 47
+  },
+  "individual_results": [
+    {
+      "sample_id": 0,
+      "question": "What fields would Caroline be likely to pursue in her educaton?",
+      "prediction": "counseling or working in mental health",
+      "reference": "Psychology, counseling certification",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.2222222222222222,
+        "rouge1_f": 0.2222222222222222,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.2222222222222222,
+        "bleu1": 0.16666666666666669,
+        "bleu2": 0.05773502691896258,
+        "bleu3": 0.04506819749679463,
+        "bleu4": 0.040824829046386304,
+        "bert_precision": 0.8539317846298218,
+        "bert_recall": 0.8617444634437561,
+        "bert_f1": 0.8578203320503235,
+        "meteor": 0.15151515151515152,
+        "sbert_similarity": 0.6807616949081421
+      }
+    },
+    {
+      "sample_id": 0,
+      "question": "Would Caroline still want to pursue counseling as a career if she hadn't received support growing up?",
+      "prediction": "No, the support I got would not have made me want to pursue counseling as a career.",
+      "reference": "Likely no",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.10526315789473684,
+        "rouge1_f": 0.10526315789473684,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.10526315789473684,
+        "bleu1": 0.05263157894736841,
+        "bleu2": 0.017099639201419235,
+        "bleu3": 0.012523428510015045,
+        "bleu4": 0.010182425646195498,
+        "bert_precision": 0.8355464935302734,
+        "bert_recall": 0.8475420475006104,
+        "bert_f1": 0.8415014743804932,
+        "meteor": 0.0,
+        "sbert_similarity": 0.12747226655483246
+      }
+    },
+    {
+      "sample_id": 0,
+      "question": "Would Caroline likely have Dr. Seuss books on her bookshelf?",
+      "prediction": "No",
+      "reference": "Yes, since she collects classic children's books",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8602955341339111,
+        "bert_recall": 0.8492913842201233,
+        "bert_f1": 0.854758083820343,
+        "meteor": 0.0,
+        "sbert_similarity": 0.19940239191055298
+      }
+    },
+    {
+      "sample_id": 0,
+      "question": "Would Caroline pursue writing as a career option?",
+      "prediction": "No",
+      "reference": "LIkely no; though she likes reading, she wants to be a counselor",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.15384615384615385,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.15384615384615385,
+        "bleu1": 2.2603294069810542e-06,
+        "bleu2": 7.14778918831783e-07,
+        "bleu3": 4.945061934077801e-07,
+        "bleu4": 4.0194972443398975e-07,
+        "bert_precision": 0.8570753335952759,
+        "bert_recall": 0.8017058968544006,
+        "bert_f1": 0.8284664750099182,
+        "meteor": 0.0,
+        "sbert_similarity": 0.10824941098690033
+      }
+    },
+    {
+      "sample_id": 0,
+      "question": "Would Melanie be considered a member of the LGBTQ community?",
+      "prediction": "Yes, based on the context, Melanie is considered part of the LGBTQ community.",
+      "reference": "Likely no, she does not refer to herself as part of it",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.16666666666666666,
+        "rouge1_f": 0.16,
+        "rouge2_f": 0.08695652173913043,
+        "rougeL_f": 0.16,
+        "bleu1": 0.1875,
+        "bleu2": 0.11180339887498951,
+        "bleu3": 0.04610606439635425,
+        "bleu4": 0.02878787818101127,
+        "bert_precision": 0.8857561945915222,
+        "bert_recall": 0.881446361541748,
+        "bert_f1": 0.8835960030555725,
+        "meteor": 0.1549586776859504,
+        "sbert_similarity": 0.5355130434036255
+      }
+    },
+    {
+      "sample_id": 0,
+      "question": "Would Melanie be more interested in going to a national park or a theme park?",
+      "prediction": "National Park",
+      "reference": "National park; she likes the outdoors",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.25,
+        "rouge1_f": 0.5,
+        "rouge2_f": 0.33333333333333337,
+        "rougeL_f": 0.5,
+        "bleu1": 0.0820849986238988,
+        "bleu2": 0.0820849986238988,
+        "bleu3": 0.038394038428908775,
+        "bleu4": 0.025957555738330737,
+        "bert_precision": 0.9465831518173218,
+        "bert_recall": 0.8829500675201416,
+        "bert_f1": 0.9136600494384766,
+        "meteor": 0.08928571428571427,
+        "sbert_similarity": 0.7252469062805176
+      }
+    },
+    {
+      "sample_id": 0,
+      "question": "Would Melanie be considered an ally to the transgender community?",
+      "prediction": "Yes, based on her expressions of support and involvement in the transgender community.",
+      "reference": "Yes, she is supportive",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.11764705882352941,
+        "rouge1_f": 0.23529411764705882,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.23529411764705882,
+        "bleu1": 0.13333333333333333,
+        "bleu2": 0.09759000729485329,
+        "bleu3": 0.043192289467872375,
+        "bleu4": 0.027952555963587523,
+        "bert_precision": 0.8784445524215698,
+        "bert_recall": 0.9258407354354858,
+        "bert_f1": 0.9015201330184937,
+        "meteor": 0.20408163265306123,
+        "sbert_similarity": 0.6521284580230713
+      }
+    },
+    {
+      "sample_id": 0,
+      "question": "What would Caroline's political leaning likely be?",
+      "prediction": "Political leaning cannot be determined from the provided context.",
+      "reference": "Liberal",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8337646126747131,
+        "bert_recall": 0.83246910572052,
+        "bert_f1": 0.8331162929534912,
+        "meteor": 0.0,
+        "sbert_similarity": 0.33678218722343445
+      }
+    },
+    {
+      "sample_id": 0,
+      "question": "Would Caroline be considered religious?",
+      "prediction": "No",
+      "reference": "Somewhat, but not extremely religious",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8561218976974487,
+        "bert_recall": 0.8083586692810059,
+        "bert_f1": 0.8315550088882446,
+        "meteor": 0.0,
+        "sbert_similarity": 0.21692012250423431
+      }
+    },
+    {
+      "sample_id": 0,
+      "question": "Would Melanie likely enjoy the song \"The Four Seasons\" by Vivaldi?",
+      "prediction": "That's a gorgeous song, Caroline. It really fits with your journey and your determination to make a difference. Music can be so inspiring and uplifting.",
+      "reference": "Yes; it's classical music",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.07692307692307693,
+        "rouge1_f": 0.1935483870967742,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.12903225806451613,
+        "bleu1": 0.10000000000000002,
+        "bleu2": 0.018569533817705194,
+        "bleu3": 0.011216219772634475,
+        "bleu4": 0.00821807407726565,
+        "bert_precision": 0.8632205724716187,
+        "bert_recall": 0.8665443658828735,
+        "bert_f1": 0.8648792505264282,
+        "meteor": 0.0819672131147541,
+        "sbert_similarity": 0.32869455218315125
+      }
+    },
+    {
+      "sample_id": 0,
+      "question": "What personality traits might Melanie say Caroline has?",
+      "prediction": "resilience, strength, passion, kindness",
+      "reference": "Thoughtful, authentic, driven",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0.2857142857142857,
+        "bleu2": 0.06900655593423542,
+        "bleu3": 0.047098549390932394,
+        "bleu4": 0.039281465090051315,
+        "bert_precision": 0.8666415214538574,
+        "bert_recall": 0.8738108277320862,
+        "bert_f1": 0.8702114820480347,
+        "meteor": 0.0,
+        "sbert_similarity": 0.39424124360084534
+      }
+    },
+    {
+      "sample_id": 0,
+      "question": "Would Melanie go on another roadtrip soon?",
+      "prediction": "Yes, Melanie, what a real trip you had!",
+      "reference": "Likely no; since this one went badly",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8671579360961914,
+        "bert_recall": 0.8489364385604858,
+        "bert_f1": 0.8579504489898682,
+        "meteor": 0.0,
+        "sbert_similarity": 0.18249207735061646
+      }
+    },
+    {
+      "sample_id": 0,
+      "question": "Would Caroline want to move back to her home country soon?",
+      "prediction": "No, Caroline has been successful in her current location and does not express a desire to move back soon.",
+      "reference": "No; she's in the process of adopting children.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.07407407407407407,
+        "rouge1_f": 0.14285714285714285,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.14285714285714285,
+        "bleu1": 0.14285714285714285,
+        "bleu2": 0.026726124191242442,
+        "bleu3": 0.016210225632977325,
+        "bleu4": 0.012021577610863726,
+        "bert_precision": 0.8776058554649353,
+        "bert_recall": 0.9061952829360962,
+        "bert_f1": 0.8916715383529663,
+        "meteor": 0.054945054945054944,
+        "sbert_similarity": 0.3299867510795593
+      }
+    }
+  ]
+}

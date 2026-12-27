@@ -1,0 +1,564 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "dataset": "/home/onyxia/work/A-Mem_reproduce/a_mem/data/locomo10.json",
+  "memory_layer": "robust",
+  "total_questions": 13,
+  "category_distribution": {
+    "3": 13
+  },
+  "aggregate_metrics": {
+    "overall": {
+      "exact_match": {
+        "mean": 0,
+        "std": 0.0,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "count": 13
+      },
+      "f1": {
+        "mean": 0.025268065268065267,
+        "std": 0.054468736516944734,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.18181818181818182,
+        "count": 13
+      },
+      "rouge1_f": {
+        "mean": 0.021713863060016908,
+        "std": 0.04481645809275926,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.14285714285714288,
+        "count": 13
+      },
+      "rouge2_f": {
+        "mean": 0.0,
+        "std": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "count": 13
+      },
+      "rougeL_f": {
+        "mean": 0.021713863060016908,
+        "std": 0.04481645809275926,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.14285714285714288,
+        "count": 13
+      },
+      "bleu1": {
+        "mean": 0.022483982022943053,
+        "std": 0.04392395517940312,
+        "median": 0,
+        "min": 0,
+        "max": 0.12500000000000003,
+        "count": 13
+      },
+      "bleu2": {
+        "mean": 0.005664993880016014,
+        "std": 0.011325290190767563,
+        "median": 0,
+        "min": 0,
+        "max": 0.03015113445777637,
+        "count": 13
+      },
+      "bleu3": {
+        "mean": 0.003874310628876982,
+        "std": 0.007889751695715173,
+        "median": 0,
+        "min": 0,
+        "max": 0.022461584318318094,
+        "count": 13
+      },
+      "bleu4": {
+        "mean": 0.0031097340750839016,
+        "std": 0.006402303309763399,
+        "median": 0,
+        "min": 0,
+        "max": 0.018850319022747353,
+        "count": 13
+      },
+      "bert_precision": {
+        "mean": 0.8730217126699594,
+        "std": 0.040403083035871014,
+        "median": 0.8835772275924683,
+        "min": 0.7718927264213562,
+        "max": 0.9325217008590698,
+        "count": 13
+      },
+      "bert_recall": {
+        "mean": 0.8755926214731656,
+        "std": 0.03009148754162098,
+        "median": 0.8809280395507812,
+        "min": 0.8149305582046509,
+        "max": 0.9325217008590698,
+        "count": 13
+      },
+      "bert_f1": {
+        "mean": 0.8740696127598102,
+        "std": 0.032582916831367756,
+        "median": 0.8751150369644165,
+        "min": 0.7928280830383301,
+        "max": 0.9325217008590698,
+        "count": 13
+      },
+      "meteor": {
+        "mean": 0.005184302750674432,
+        "std": 0.013367568140792126,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.04424778761061947,
+        "count": 13
+      },
+      "sbert_similarity": {
+        "mean": 0.305927512038929,
+        "std": 0.2187897369754838,
+        "median": 0.28865304589271545,
+        "min": -0.0011973695363849401,
+        "max": 0.7063247561454773,
+        "count": 13
+      }
+    },
+    "category_3": {
+      "exact_match": {
+        "mean": 0,
+        "std": 0.0,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "count": 13
+      },
+      "f1": {
+        "mean": 0.025268065268065267,
+        "std": 0.054468736516944734,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.18181818181818182,
+        "count": 13
+      },
+      "rouge1_f": {
+        "mean": 0.021713863060016908,
+        "std": 0.04481645809275926,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.14285714285714288,
+        "count": 13
+      },
+      "rouge2_f": {
+        "mean": 0.0,
+        "std": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "count": 13
+      },
+      "rougeL_f": {
+        "mean": 0.021713863060016908,
+        "std": 0.04481645809275926,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.14285714285714288,
+        "count": 13
+      },
+      "bleu1": {
+        "mean": 0.022483982022943053,
+        "std": 0.04392395517940312,
+        "median": 0,
+        "min": 0,
+        "max": 0.12500000000000003,
+        "count": 13
+      },
+      "bleu2": {
+        "mean": 0.005664993880016014,
+        "std": 0.011325290190767563,
+        "median": 0,
+        "min": 0,
+        "max": 0.03015113445777637,
+        "count": 13
+      },
+      "bleu3": {
+        "mean": 0.003874310628876982,
+        "std": 0.007889751695715173,
+        "median": 0,
+        "min": 0,
+        "max": 0.022461584318318094,
+        "count": 13
+      },
+      "bleu4": {
+        "mean": 0.0031097340750839016,
+        "std": 0.006402303309763399,
+        "median": 0,
+        "min": 0,
+        "max": 0.018850319022747353,
+        "count": 13
+      },
+      "bert_precision": {
+        "mean": 0.8730217126699594,
+        "std": 0.040403083035871014,
+        "median": 0.8835772275924683,
+        "min": 0.7718927264213562,
+        "max": 0.9325217008590698,
+        "count": 13
+      },
+      "bert_recall": {
+        "mean": 0.8755926214731656,
+        "std": 0.03009148754162098,
+        "median": 0.8809280395507812,
+        "min": 0.8149305582046509,
+        "max": 0.9325217008590698,
+        "count": 13
+      },
+      "bert_f1": {
+        "mean": 0.8740696127598102,
+        "std": 0.032582916831367756,
+        "median": 0.8751150369644165,
+        "min": 0.7928280830383301,
+        "max": 0.9325217008590698,
+        "count": 13
+      },
+      "meteor": {
+        "mean": 0.005184302750674432,
+        "std": 0.013367568140792126,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.04424778761061947,
+        "count": 13
+      },
+      "sbert_similarity": {
+        "mean": 0.305927512038929,
+        "std": 0.2187897369754838,
+        "median": 0.28865304589271545,
+        "min": -0.0011973695363849401,
+        "max": 0.7063247561454773,
+        "count": 13
+      }
+    }
+  },
+  "ratio": 1.0,
+  "seed": 42,
+  "legacy_c5_reference": false,
+  "refresh_index": false,
+  "memory_scope": "conversation",
+  "pooled_notes": null,
+  "cached_samples": [],
+  "stale_cache_samples": [],
+  "llm_failures": {
+    "invalid_link": 37
+  },
+  "individual_results": [
+    {
+      "sample_id": 6,
+      "question": "What are John's suspected health problems?",
+      "prediction": "Seasonal canine disease",
+      "reference": "Obesity",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8630056381225586,
+        "bert_recall": 0.8933416604995728,
+        "bert_f1": 0.8779116868972778,
+        "meteor": 0.0,
+        "sbert_similarity": -0.0011973695363849401
+      }
+    },
+    {
+      "sample_id": 6,
+      "question": "Does James live in Connecticut?",
+      "prediction": "No",
+      "reference": "Likely yes",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.9004729986190796,
+        "bert_recall": 0.8669216632843018,
+        "bert_f1": 0.8833788633346558,
+        "meteor": 0.0,
+        "sbert_similarity": 0.5132694840431213
+      }
+    },
+    {
+      "sample_id": 6,
+      "question": "In which state is the shelter from which James adopted the puppy?",
+      "prediction": "Not specified in the text",
+      "reference": "Connecticut.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8624014854431152,
+        "bert_recall": 0.8862914443016052,
+        "bert_f1": 0.8741832375526428,
+        "meteor": 0.0,
+        "sbert_similarity": 0.07124342024326324
+      }
+    },
+    {
+      "sample_id": 6,
+      "question": "Did James have a girlfriend during April 2022?",
+      "prediction": "Yes",
+      "reference": "Presumably not",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8895553350448608,
+        "bert_recall": 0.8593801259994507,
+        "bert_f1": 0.8742073774337769,
+        "meteor": 0.0,
+        "sbert_similarity": 0.438045859336853
+      }
+    },
+    {
+      "sample_id": 6,
+      "question": "What is the game with different colored cards that was John talking about with James?",
+      "prediction": "One game with different colored cards that was John talking about with James is a card-based game where players can place cards of the same color or number on their opponents' cards, engage in trading, draw additional cards, or skip turns.",
+      "reference": "UNO",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.7718927264213562,
+        "bert_recall": 0.8149305582046509,
+        "bert_f1": 0.7928280830383301,
+        "meteor": 0.0,
+        "sbert_similarity": 0.08273007720708847
+      }
+    },
+    {
+      "sample_id": 6,
+      "question": "What is the board game where you have to find the imposter that John mentions to James?",
+      "prediction": "It is not explicitly stated in the provided context that John mentions a board game where you have to find the imposter to James.",
+      "reference": "Mafia",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8243629932403564,
+        "bert_recall": 0.8719626665115356,
+        "bert_f1": 0.8474950194358826,
+        "meteor": 0.0,
+        "sbert_similarity": 0.11396744102239609
+      }
+    },
+    {
+      "sample_id": 6,
+      "question": "Was James feeling lonely before meeting Samantha?",
+      "prediction": "No, James was not feeling lonely before meeting Samantha.",
+      "reference": "Most likely yes, because he mentioned that the only creatures that gave him joy are dogs and he was actively trying to date.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.06666666666666667,
+        "rouge1_f": 0.0625,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0625,
+        "bleu1": 0.07638184386044966,
+        "bleu2": 0.014626009570481312,
+        "bleu3": 0.0090396573407991,
+        "bleu4": 0.006948012430645828,
+        "bert_precision": 0.8909370303153992,
+        "bert_recall": 0.8598451018333435,
+        "bert_f1": 0.8751150369644165,
+        "meteor": 0.023148148148148147,
+        "sbert_similarity": 0.28865304589271545
+      }
+    },
+    {
+      "sample_id": 6,
+      "question": "Are John and James fans of the same football team?",
+      "prediction": "No",
+      "reference": "No, James is a Liverpool fan and John is a Manchester City fan.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.18181818181818182,
+        "rouge1_f": 0.14285714285714288,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.14285714285714288,
+        "bleu1": 8.315287191035679e-07,
+        "bleu2": 2.629524692209641e-07,
+        "bleu3": 1.8191866208667132e-07,
+        "bleu4": 1.478690400037914e-07,
+        "bert_precision": 0.8675006628036499,
+        "bert_recall": 0.8348996639251709,
+        "bert_f1": 0.8508880138397217,
+        "meteor": 0.0,
+        "sbert_similarity": 0.2735685408115387
+      }
+    },
+    {
+      "sample_id": 6,
+      "question": "Which country did James book tickets for in July 2022?",
+      "prediction": "Toronto",
+      "reference": "Canada",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.9325217008590698,
+        "bert_recall": 0.9325217008590698,
+        "bert_f1": 0.9325217008590698,
+        "meteor": 0.0,
+        "sbert_similarity": 0.7063247561454773
+      }
+    },
+    {
+      "sample_id": 6,
+      "question": "Did John and James study together?",
+      "prediction": "No, they did not study together.",
+      "reference": "Yes",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8645548820495605,
+        "bert_recall": 0.8809280395507812,
+        "bert_f1": 0.8726646304130554,
+        "meteor": 0.0,
+        "sbert_similarity": 0.11756982654333115
+      }
+    },
+    {
+      "sample_id": 6,
+      "question": "What additional country did James visit during his trip to Canada?",
+      "prediction": "Turkey",
+      "reference": "Greenland",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.9115685224533081,
+        "bert_recall": 0.8942650556564331,
+        "bert_f1": 0.902833878993988,
+        "meteor": 0.0,
+        "sbert_similarity": 0.4924831986427307
+      }
+    },
+    {
+      "sample_id": 6,
+      "question": "Who is Jill?",
+      "prediction": "Jill is the recipient of a photo that James shared.",
+      "reference": "Most likely John's partner.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0.0909090909090909,
+        "bleu2": 0.03015113445777637,
+        "bleu3": 0.022461584318318094,
+        "bleu4": 0.018850319022747353,
+        "bert_precision": 0.8869310617446899,
+        "bert_recall": 0.9043639302253723,
+        "bert_f1": 0.8955626487731934,
+        "meteor": 0.0,
+        "sbert_similarity": 0.3698071539402008
+      }
+    },
+    {
+      "sample_id": 6,
+      "question": "Why didn't John want to go to Starbucks?",
+      "prediction": "John doesn't mind meeting up but prefers having a beer somewhere instead of Starbucks.",
+      "reference": "Possibly because he likes to drink beer on his days off.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.08,
+        "rouge1_f": 0.07692307692307691,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.07692307692307691,
+        "bleu1": 0.12500000000000003,
+        "bleu2": 0.028867513459481287,
+        "bleu3": 0.018864614597621485,
+        "bleu4": 0.014628063653657535,
+        "bert_precision": 0.8835772275924683,
+        "bert_recall": 0.8830524682998657,
+        "bert_f1": 0.8833147883415222,
+        "meteor": 0.04424778761061947,
+        "sbert_similarity": 0.5105922222137451
+      }
+    }
+  ]
+}

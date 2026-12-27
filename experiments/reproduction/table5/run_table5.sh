@@ -9,8 +9,8 @@
 #      Files already in results/reproduction/raw/ are never overwritten.
 #   2. Print ours vs paper and write results/reproduction/tables/table5_amem.csv.
 #
-# qwen2.5-3b OpenDom shows n/a: the paper uses k=50 there and that file is lost.
-# If amem_qwen2.5-3b_k50.json is ever regenerated, rerunning this fills it in.
+# qwen2.5-3b OpenDom needs amem_qwen2.5-3b_k50.json, from table1/run_qwen3b_opendom.sh. Without it,
+# that cell shows n/a.
 #
 # Usage (from anywhere):
 #   experiments/reproduction/table5/run_table5.sh

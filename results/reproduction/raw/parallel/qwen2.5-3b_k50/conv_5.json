@@ -1,0 +1,420 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "dataset": "/home/onyxia/work/A-Mem_reproduce/a_mem/data/locomo10.json",
+  "memory_layer": "robust",
+  "total_questions": 7,
+  "category_distribution": {
+    "3": 7
+  },
+  "aggregate_metrics": {
+    "overall": {
+      "exact_match": {
+        "mean": 0,
+        "std": 0.0,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "count": 7
+      },
+      "f1": {
+        "mean": 0.12789115646258503,
+        "std": 0.2438577049898297,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.6666666666666666,
+        "count": 7
+      },
+      "rouge1_f": {
+        "mean": 0.15244279529993815,
+        "std": 0.23742479771688893,
+        "median": 0.09090909090909091,
+        "min": 0.0,
+        "max": 0.6666666666666666,
+        "count": 7
+      },
+      "rouge2_f": {
+        "mean": 0.07142857142857142,
+        "std": 0.18898223650461363,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.5,
+        "count": 7
+      },
+      "rougeL_f": {
+        "mean": 0.15244279529993815,
+        "std": 0.23742479771688893,
+        "median": 0.09090909090909091,
+        "min": 0.0,
+        "max": 0.6666666666666666,
+        "count": 7
+      },
+      "bleu1": {
+        "mean": 0.11099819779274359,
+        "std": 0.24802499542813575,
+        "median": 0,
+        "min": 0,
+        "max": 0.6666666666666666,
+        "count": 7
+      },
+      "bleu2": {
+        "mean": 0.08625114363512501,
+        "std": 0.2167492301135472,
+        "median": 0,
+        "min": 0,
+        "max": 0.5773502691896257,
+        "count": 7
+      },
+      "bleu3": {
+        "mean": 0.04904995128605674,
+        "std": 0.1220602459104768,
+        "median": 0,
+        "min": 0,
+        "max": 0.3254992452916931,
+        "count": 7
+      },
+      "bleu4": {
+        "mean": 0.03641999830003599,
+        "std": 0.09003749829499344,
+        "median": 0,
+        "min": 0,
+        "max": 0.24028114141347542,
+        "count": 7
+      },
+      "bert_precision": {
+        "mean": 0.8932056427001953,
+        "std": 0.04083830685004517,
+        "median": 0.8949314951896667,
+        "min": 0.8447681665420532,
+        "max": 0.9470998048782349,
+        "count": 7
+      },
+      "bert_recall": {
+        "mean": 0.8642873764038086,
+        "std": 0.04368280671864911,
+        "median": 0.8545273542404175,
+        "min": 0.8106512427330017,
+        "max": 0.9470998048782349,
+        "count": 7
+      },
+      "bert_f1": {
+        "mean": 0.8781548993928092,
+        "std": 0.03768235008759445,
+        "median": 0.8742628693580627,
+        "min": 0.8273581862449646,
+        "max": 0.9470998048782349,
+        "count": 7
+      },
+      "meteor": {
+        "mean": 0.1483217473861218,
+        "std": 0.22990791162743993,
+        "median": 0.0749063670411985,
+        "min": 0.0,
+        "max": 0.625,
+        "count": 7
+      },
+      "sbert_similarity": {
+        "mean": 0.38675803584711893,
+        "std": 0.17062033429745826,
+        "median": 0.3560749590396881,
+        "min": 0.1775137335062027,
+        "max": 0.6530287265777588,
+        "count": 7
+      }
+    },
+    "category_3": {
+      "exact_match": {
+        "mean": 0,
+        "std": 0.0,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "count": 7
+      },
+      "f1": {
+        "mean": 0.12789115646258503,
+        "std": 0.2438577049898297,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.6666666666666666,
+        "count": 7
+      },
+      "rouge1_f": {
+        "mean": 0.15244279529993815,
+        "std": 0.23742479771688893,
+        "median": 0.09090909090909091,
+        "min": 0.0,
+        "max": 0.6666666666666666,
+        "count": 7
+      },
+      "rouge2_f": {
+        "mean": 0.07142857142857142,
+        "std": 0.18898223650461363,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.5,
+        "count": 7
+      },
+      "rougeL_f": {
+        "mean": 0.15244279529993815,
+        "std": 0.23742479771688893,
+        "median": 0.09090909090909091,
+        "min": 0.0,
+        "max": 0.6666666666666666,
+        "count": 7
+      },
+      "bleu1": {
+        "mean": 0.11099819779274359,
+        "std": 0.24802499542813575,
+        "median": 0,
+        "min": 0,
+        "max": 0.6666666666666666,
+        "count": 7
+      },
+      "bleu2": {
+        "mean": 0.08625114363512501,
+        "std": 0.2167492301135472,
+        "median": 0,
+        "min": 0,
+        "max": 0.5773502691896257,
+        "count": 7
+      },
+      "bleu3": {
+        "mean": 0.04904995128605674,
+        "std": 0.1220602459104768,
+        "median": 0,
+        "min": 0,
+        "max": 0.3254992452916931,
+        "count": 7
+      },
+      "bleu4": {
+        "mean": 0.03641999830003599,
+        "std": 0.09003749829499344,
+        "median": 0,
+        "min": 0,
+        "max": 0.24028114141347542,
+        "count": 7
+      },
+      "bert_precision": {
+        "mean": 0.8932056427001953,
+        "std": 0.04083830685004517,
+        "median": 0.8949314951896667,
+        "min": 0.8447681665420532,
+        "max": 0.9470998048782349,
+        "count": 7
+      },
+      "bert_recall": {
+        "mean": 0.8642873764038086,
+        "std": 0.04368280671864911,
+        "median": 0.8545273542404175,
+        "min": 0.8106512427330017,
+        "max": 0.9470998048782349,
+        "count": 7
+      },
+      "bert_f1": {
+        "mean": 0.8781548993928092,
+        "std": 0.03768235008759445,
+        "median": 0.8742628693580627,
+        "min": 0.8273581862449646,
+        "max": 0.9470998048782349,
+        "count": 7
+      },
+      "meteor": {
+        "mean": 0.1483217473861218,
+        "std": 0.22990791162743993,
+        "median": 0.0749063670411985,
+        "min": 0.0,
+        "max": 0.625,
+        "count": 7
+      },
+      "sbert_similarity": {
+        "mean": 0.38675803584711893,
+        "std": 0.17062033429745826,
+        "median": 0.3560749590396881,
+        "min": 0.1775137335062027,
+        "max": 0.6530287265777588,
+        "count": 7
+      }
+    }
+  },
+  "ratio": 1.0,
+  "seed": 42,
+  "legacy_c5_reference": false,
+  "refresh_index": false,
+  "memory_scope": "conversation",
+  "pooled_notes": null,
+  "cached_samples": [],
+  "stale_cache_samples": [],
+  "llm_failures": {
+    "invalid_link": 285
+  },
+  "individual_results": [
+    {
+      "sample_id": 5,
+      "question": "What is an indoor activity that Andrew would enjoy doing while make his dog happy?",
+      "prediction": "Making a large indoor space for dogs to play and explore",
+      "reference": "cook dog treats",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.14285714285714288,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.14285714285714288,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8547113537788391,
+        "bert_recall": 0.887474536895752,
+        "bert_f1": 0.8707848787307739,
+        "meteor": 0.26315789473684215,
+        "sbert_similarity": 0.3560749590396881
+      }
+    },
+    {
+      "sample_id": 5,
+      "question": "Which meat does Audrey prefer eating more than others?",
+      "prediction": "None",
+      "reference": "chicken",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8447681665420532,
+        "bert_recall": 0.8106512427330017,
+        "bert_f1": 0.8273581862449646,
+        "meteor": 0.0,
+        "sbert_similarity": 0.248465895652771
+      }
+    },
+    {
+      "sample_id": 5,
+      "question": "What can Andrew potentially do to improve his stress and accomodate his living situation with his dogs?",
+      "prediction": "Find a dog-friendly place to live",
+      "reference": "Change to a hybrid or remote job so he can move away from the city to the suburbs to have a larger living space and be closer to nature.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.13333333333333333,
+        "rouge1_f": 0.16666666666666663,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.16666666666666663,
+        "bleu1": 0.006105212962911393,
+        "bleu2": 0.0014954656530158353,
+        "bleu3": 0.00103760524824873,
+        "bleu4": 0.0008892091974043109,
+        "bert_precision": 0.8949314951896667,
+        "bert_recall": 0.8545273542404175,
+        "bert_f1": 0.8742628693580627,
+        "meteor": 0.0749063670411985,
+        "sbert_similarity": 0.379364013671875
+      }
+    },
+    {
+      "sample_id": 5,
+      "question": "Which US state do Audrey and Andrew potentially live in?",
+      "prediction": "California",
+      "reference": "Minnesota",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.9470998048782349,
+        "bert_recall": 0.9470998048782349,
+        "bert_f1": 0.9470998048782349,
+        "meteor": 0.0,
+        "sbert_similarity": 0.5743793249130249
+      }
+    },
+    {
+      "sample_id": 5,
+      "question": "Which national park could Audrey and Andrew be referring to in their conversations?",
+      "prediction": "That national park",
+      "reference": "Voyageurs National Park",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.6666666666666666,
+        "rouge1_f": 0.6666666666666666,
+        "rouge2_f": 0.5,
+        "rougeL_f": 0.6666666666666666,
+        "bleu1": 0.6666666666666666,
+        "bleu2": 0.5773502691896257,
+        "bleu3": 0.3254992452916931,
+        "bleu4": 0.24028114141347542,
+        "bert_precision": 0.9408900737762451,
+        "bert_recall": 0.8501600027084351,
+        "bert_f1": 0.8932269215583801,
+        "meteor": 0.625,
+        "sbert_similarity": 0.6530287265777588
+      }
+    },
+    {
+      "sample_id": 5,
+      "question": "What is something that Andrew could do to make birdwatching hobby to fit in his city schedule?",
+      "prediction": "Find a dog-friendly location to resume exploring.",
+      "reference": "Install a bird feeder outside where he can see the birds without going outdoors.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.09523809523809523,
+        "rouge1_f": 0.09090909090909091,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.09090909090909091,
+        "bleu1": 0.1042155049196271,
+        "bleu2": 0.024912270603233515,
+        "bleu3": 0.01681280846245537,
+        "bleu4": 0.013769637489372186,
+        "bert_precision": 0.9057943820953369,
+        "bert_recall": 0.8654841184616089,
+        "bert_f1": 0.8851805329322815,
+        "meteor": 0.07518796992481203,
+        "sbert_similarity": 0.31847959756851196
+      }
+    },
+    {
+      "sample_id": 5,
+      "question": "What is a career that Andrew could potentially pursue with his love for animals and nature?",
+      "prediction": "Financial Analyst",
+      "reference": "Park ranger or a similar position working for the National Park Services.",
+      "category": 3,
+      "adversarial_answer": null,
+      "metrics": {
+        "exact_match": 0,
+        "f1": 0.0,
+        "rouge1_f": 0.0,
+        "rouge2_f": 0.0,
+        "rougeL_f": 0.0,
+        "bleu1": 0,
+        "bleu2": 0,
+        "bleu3": 0,
+        "bleu4": 0,
+        "bert_precision": 0.8642442226409912,
+        "bert_recall": 0.8346145749092102,
+        "bert_f1": 0.8491711020469666,
+        "meteor": 0.0,
+        "sbert_similarity": 0.1775137335062027
+      }
+    }
+  ]
+}
