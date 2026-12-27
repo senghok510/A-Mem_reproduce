@@ -64,10 +64,13 @@ The old context is not kept anywhere.
 | Version | Notes checked | Context contains the example text |
 |---|---|---|
 | Full A-Mem (round 2) | 5,882 | **3,011** (2,969 are exactly this text) |
-| Without evolution (`no_me`, round 2) | 5,882 | 0 |
-| Without links and evolution (`no_lg_me`, rounds 1 and 2) | 5,882 each | 0 |
+| Full A-Mem (round 3) | 5,882 | 3,047 are exactly this text (52%) |
+| Without evolution (`no_me`, rounds 2 and 3) | 5,882 each | 0 |
+| Without links and evolution (`no_lg_me`, rounds 1 to 3) | 5,882 each | 0 |
 
-It appears only when old notes can be rewritten, and it affects every conversation:
+**Llama-3.2-3B does not have this problem.** In its full A-Mem memories from the Table 1 run, 0 of 5,882 notes contain the example text. We did not record how often it chose to rewrite old notes, so we cannot say whether it writes better contexts or rewrites less often.
+
+For Qwen2.5-1.5B, it appears only when old notes can be rewritten, and it affects every conversation (round 2):
 
 | Conversation | Notes | Exactly the example text | Share |
 |---|---|---|---|
@@ -101,9 +104,9 @@ The authors' other version (`memory_layer.py`, strict JSON) uses a different pro
 
 ## What we do not know yet
 
-- **Does it lower the scores?** The final context is shown to the model when it answers. In round 2, `no_me` and `full` did not differ measurably (-0.6 ±1.3 F1 over all non-Adversarial questions). That compares evolution as a whole, so it does not isolate this problem.
+- **Does it lower the scores?** The final context is shown to the model when it answers. Over rounds 2 and 3, `no_me` and `full` did not differ measurably (-0.1 ±1.0 F1 over all non-Adversarial questions). That compares evolution as a whole, so it does not isolate this problem.
 - **Was the Table 1 run affected?** Probably for Qwen2.5-1.5B, since it used the same code, model and settings. Its memory files are gone, so we cannot check.
-- **Are other models affected?** Not measured, including the GPT models used in the paper.
+- **Are other models affected?** Llama-3.2-3B is not. Qwen2.5-3B, Llama-3.2-1B and the GPT models used in the paper were not checked.
 
 ## Ideas for a fix
 

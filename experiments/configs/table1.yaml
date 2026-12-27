@@ -49,7 +49,10 @@ models:
   llama3.2-3b:
     hf_name: meta-llama/Llama-3.2-3B-Instruct
     k: {MultiHop: 10, Temporal: 20, OpenDom: 10, SingleHop: 10, Advers: 10}
-    status: not run (compute time)
+    max_model_len: 32768                # all k; larger than the other models at k=10
+    parallel_conversations: 5
+    run: experiments/reproduction/table1/run_llama3b_parallel.sh
+    status: done
   gpt-4o-mini:
     k: {MultiHop: 40, Temporal: 40, OpenDom: 50, SingleHop: 50, Advers: 40}
     status: not run

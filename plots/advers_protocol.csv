@@ -8,3 +8,6 @@ qwen2.5-3b,,"paper, as reported",27.91,25.15
 llama3.2-1b,10,ours — upstream default (ref: “Not mentioned…”),54.43,44.18
 llama3.2-1b,10,ours — paper protocol (ref: adversarial answer),40.60,33.35
 llama3.2-1b,,"paper, as reported",58.81,54.28
+llama3.2-3b,10,ours — upstream default (ref: “Not mentioned…”),57.17,51.99
+llama3.2-3b,10,ours — paper protocol (ref: adversarial answer),44.58,42.60
+llama3.2-3b,,"paper, as reported",42.04,40.60

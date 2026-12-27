@@ -2,15 +2,16 @@
 
 Reads the same result files as analysis/reproduction/table1.py and reuses its PAPER / PAPER_K
 tables, so the two stay in step: a model appears here exactly when table1.py can
-print its row (every k in its Table 8 row must exist in results/reproduction/raw/).
+print its row. A score whose run is lost but is recorded in table1.SAVED is drawn and marked
+with an asterisk.
 
-Writes to plots/reproduction/:
+Writes to plots/table1/:
     table1_ours_vs_paper.png   grouped columns, ours vs paper, metric x model
     table1_delta.png           diverging bars, ours - paper
     table1_plotted.csv         every plotted value, with provenance and flags
 
 Usage:
-    python plots/reproduction/plot_table1.py
+    python plots/table1/plot_table1.py
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "analysis" / "reproduction"))
 import table1  # noqa: E402  (PAPER, PAPER_K, CATEGORIES, ours, RAW)
 
-OUT_DIR = ROOT / "plots" / "reproduction"
+OUT_DIR = Path(__file__).resolve().parent
 
 # A run whose answer-generation failed this often is not a measurement. The qwen2.5-3b
 # k=50 run hit it: every prompt exceeded --max-model-len 8192, so 1900/1986 answers
@@ -50,9 +51,27 @@ GRID = "#e8e8e8"
 AXIS = "#cccccc"
 
 
-def answer_failure_rate(model: str, k: int) -> float:
-    """Share of questions whose answer call failed in the run that file came from."""
+def is_saved(model: str, cat_idx: int) -> bool:
+    """True if this score comes from table1.SAVED because its run is lost."""
+    return table1.uses_saved(model, cat_idx + 1)
+
+
+def saved_note(rows: dict) -> str:
+    """Footnote for the asterisks, or an empty string if no plotted score needs one."""
+    cells = [f"{m} {table1.CATEGORIES[i]}" for m in rows
+             for i in range(len(table1.CATEGORIES)) if is_saved(m, i)]
+    return f"* {', '.join(cells)}: saved score, predictions lost" if cells else ""
+
+
+def category_labels(model: str) -> list[str]:
+    return [c + ("*" if is_saved(model, i) else "") for i, c in enumerate(table1.CATEGORIES)]
+
+
+def answer_failure_rate(model: str, k: int) -> float | None:
+    """Share of questions whose answer call failed in that run; None if the run is lost."""
     path = table1.RAW / f"amem_{model}_k{k}.json"
+    if not path.exists():
+        return None
     d = json.loads(path.read_text())
     total = d.get("total_questions") or 0
     failures = (d.get("llm_failures") or {}).get("answer", 0)
@@ -63,13 +82,13 @@ def collect() -> tuple[dict, dict]:
     """{model: [(f1, bleu1), ...]} for complete models, and {(model, cat_idx): rate} flags."""
     rows, flags = {}, {}
     for model in table1.PAPER_K:
-        mine = table1.ours(model)
+        mine = table1.ours(model, allow_saved=True)
         if mine is None:
             continue
         rows[model] = mine
         for cat_idx, k in enumerate(table1.PAPER_K[model]):
             rate = answer_failure_rate(model, k)
-            if rate > ANSWER_FAILURE_LIMIT:
+            if rate is not None and rate > ANSWER_FAILURE_LIMIT:
                 flags[(model, cat_idx)] = rate
     return rows, flags
 
@@ -131,7 +150,7 @@ def plot_grouped(rows: dict, flags: dict) -> Path:
                     )
 
             ax.set_xticks(list(xs))
-            ax.set_xticklabels(table1.CATEGORIES, fontsize=8.5)
+            ax.set_xticklabels(category_labels(model), fontsize=8.5)
             ax.set_ylim(0, row_max * 1.12)
             if c == 0:
                 ax.set_ylabel(metric_name, fontsize=10, color=TEXT_1)
@@ -146,7 +165,8 @@ def plot_grouped(rows: dict, flags: dict) -> Path:
     )
     fig.suptitle("A-Mem on LoCoMo-10: our reproduction vs the paper",
                  fontsize=13, color=TEXT_1, x=0.012, ha="left", y=0.975)
-    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.text(0.012, 0.012, saved_note(rows), fontsize=9, color=TEXT_2, ha="left")
+    fig.tight_layout(rect=(0, 0.03, 1, 0.93))
     path = OUT_DIR / "table1_ours_vs_paper.png"
     fig.savefig(path, dpi=200, facecolor=SURFACE)
     plt.close(fig)
@@ -197,7 +217,7 @@ def plot_delta(rows: dict, flags: dict) -> Path:
 
             ax.axvline(0, color=TEXT_2, linewidth=1.0, zorder=4)
             ax.set_yticks(ys)
-            ax.set_yticklabels(table1.CATEGORIES, fontsize=8.5)
+            ax.set_yticklabels(category_labels(model), fontsize=8.5)
             ax.set_xlim(-span * 1.35, span * 1.35)
             if c == 0:
                 ax.set_ylabel(metric_name, fontsize=10, color=TEXT_1)
@@ -208,7 +228,8 @@ def plot_delta(rows: dict, flags: dict) -> Path:
                  fontsize=13, color=TEXT_1, x=0.012, ha="left", y=0.975)
     fig.text(0.012, 0.935, "blue: above the paper   ·   red: below",
              fontsize=9, color=TEXT_2, ha="left")
-    fig.tight_layout(rect=(0, 0, 1, 0.92))
+    fig.text(0.012, 0.012, saved_note(rows), fontsize=9, color=TEXT_2, ha="left")
+    fig.tight_layout(rect=(0, 0.03, 1, 0.92))
     path = OUT_DIR / "table1_delta.png"
     fig.savefig(path, dpi=200, facecolor=SURFACE)
     plt.close(fig)
@@ -221,7 +242,7 @@ def write_csv(rows: dict, flags: dict) -> Path:
     with path.open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["model", "category", "source_k", "metric", "ours", "paper",
-                    "delta", "answer_failure_rate", "flagged"])
+                    "delta", "answer_failure_rate", "flagged", "saved_score"])
         for model, mine in rows.items():
             for i, cat in enumerate(table1.CATEGORIES):
                 k = table1.PAPER_K[model][i]
@@ -231,7 +252,7 @@ def write_csv(rows: dict, flags: dict) -> Path:
                         model, cat, k, name,
                         round(mine[i][j], 2), round(table1.PAPER[model][i][j], 2),
                         round(mine[i][j] - table1.PAPER[model][i][j], 2),
-                        round(rate, 4), (model, i) in flags,
+                        "" if rate is None else round(rate, 4), (model, i) in flags, is_saved(model, i),
                     ])
     return path
 
