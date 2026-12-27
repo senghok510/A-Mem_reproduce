@@ -85,6 +85,53 @@ stems and synonyms. SBERT compares meaning, so it can credit a correct answer th
 Figure: `plots/table6/table6_ours_vs_paper.png`. It also leaves out Qwen2.5-3B, so the caption needs the
 same note.
 
+### Table 3: ablation (F1)
+
+Does A-Mem need link generation (LG) and memory evolution (ME)? We tested this on Qwen2.5-1.5B, k=10. The
+paper ran this ablation on GPT-4o-mini, so we test the same claim on another model. This is not a
+reproduction of the paper's numbers. All 10 conversations, 1,986 questions. Round 1 is the Table 1 run plus a
+first run without LG and ME; round 2 repeats everything and adds the version without ME.
+**Rounds 3 and 4 were queued on 26 December 2026 and are not included yet.**
+
+| | MultiHop | Temporal | OpenDom | SingleHop | Advers |
+|---|---|---|---|---|---|
+| Full A-Mem, round 1 (Table 1) | 17.43 | 23.73 | 11.76 | 26.53 | 58.92 |
+| Full A-Mem, round 2 | 18.69 | 23.74 | 16.93 | 25.26 | 60.71 |
+| Without ME, round 2 | 16.41 | 22.10 | 14.32 | 25.86 | 58.31 |
+| Without LG and ME, round 1 | 15.78 | 25.70 | 12.38 | 25.41 | 60.70 |
+| Without LG and ME, round 2 | 16.44 | 26.63 | 15.89 | 25.63 | 62.18 |
+
+Change from full A-Mem in the same round, with 95% margin:
+
+| | MultiHop | Temporal | OpenDom | SingleHop | Advers | All non-Advers |
+|---|---|---|---|---|---|---|
+| Without ME, round 2 | -2.3 ±2.5 | -1.6 ±3.1 | -2.6 ±5.3 | +0.6 ±1.9 | -2.4 ±4.2 | -0.6 ±1.3 |
+| Without LG and ME, round 1 | -1.6 ±2.1 | +2.0 ±3.0 | +0.6 ±3.9 | -1.1 ±1.9 | +1.8 ±4.1 | -0.5 ±1.3 |
+| Without LG and ME, round 2 | -2.2 ±2.3 | +2.9 ±3.0 | -1.0 ±2.3 | +0.4 ±2.0 | +1.5 ±4.0 | +0.3 ±1.3 |
+| Paper, without ME (GPT-4o-mini) | -5.7 | -14.6 | -2.0 | -5.5 | -5.9 | |
+| Paper, without LG and ME | -17.4 | -21.3 | -4.4 | -31.4 | -34.7 | |
+
+- **No change exceeds its margin** in either round. MultiHop is lower in all three comparisons, which is what
+  linking should help, but each drop is within its margin. Treat it as a hint, not evidence.
+- **Repeating the same version also changes the scores.** Full A-Mem gained 5.2 ±4.1 on OpenDom between
+  rounds with nothing changed. The margins cover the choice of questions, not all run-to-run variation, so
+  even a change just above its margin would need repeats.
+- **What was removed.** Without ME, notes are linked but older notes are never rewritten. Without LG and ME,
+  notes are also not linked, which leaves something close to normal RAG: top-k search over single messages
+  with added keywords. Full A-Mem also returns the notes linked to each result.
+- **Evolution damages many notes with this model.** In the full run, 2,969 of 5,882 notes (50%) ended with the
+  prompt's example text, "updated context sentence", as their context. This never happened without ME. It is a
+  possible reason why evolution shows no benefit here, not a proven one. See `docs/placeholder-context-issue.md`.
+- **The parser bug is not the cause.** The code can misread a "no evolution" reply, but this happened in 0 of
+  1,000 test decisions. See `docs/evolution-misread-check.md`.
+- **Checks.** All versions answered the same questions. One answer failed (without ME, round 2) because its
+  prompt exceeded 8,192 tokens; it is scored 0. BLEU-1 is in `results/reproduction/tables/table3_ablation.csv`.
+
+**Parallel runs.** For the ablation, five conversations were evaluated at the same time, while the Table 1
+runs did one at a time. Each conversation has its own memory, and messages inside a conversation are still
+processed in order, so this changes the runtime and not the method. **Do not compare the runtimes** of the two
+as an effect of the ablation: much of the difference comes from running in parallel.
+
 ## 4. Findings
 
 1. **Most scores reproduce approximately.** Outside Adversarial, 10 of 12 F1 scores are within about
@@ -101,6 +148,10 @@ same note.
 6. **k=50 needs a large context window.** With 8,192 tokens, 1,900 of 1,986 answers came back empty and
    scored near zero without the run stopping. Retrieved context averaged about 11,700 tokens. We reran
    with 32,768. Check `llm_failures` before trusting any result file.
+7. **Removing evolution, or linking and evolution, made no measurable difference on Qwen2.5-1.5B.** Every
+   change is within its margin in two rounds, while the paper reports large drops for GPT-4o-mini.
+8. **Evolution often overwrites good contexts with example text.** With Qwen2.5-1.5B and the authors'
+   unmodified code, half of the notes lost their real context this way. We did not test larger models.
 
 ## 5. Are the gaps normal?
 
@@ -114,8 +165,9 @@ same note.
 | Qwen2.5-3B MultiHop and SingleHop | +8.5 and +13.5 | **Too large for question sampling alone** | Cause unknown |
 
 The 95% margin from the set of questions is about ±2 to 3.5 points for MultiHop, Temporal and SingleHop,
-±4 to 5 for OpenDom, and ±4 for Adversarial. It does **not** include variation between full runs, which
-we did not measure. Several smaller gaps, such as Temporal for Llama-3.2-1B (-4.4), also exceed it, so
+±4 to 5 for OpenDom, and ±4 for Adversarial. It does **not** include all variation between full runs.
+We measured that only for Qwen2.5-1.5B: between two runs, OpenDom moved by 5.2 points and the other
+categories by at most 1.8. Several smaller gaps, such as Temporal for Llama-3.2-1B (-4.4), also exceed it, so
 do not write that they are "within noise".
 
 Possible causes, none of them tested:
@@ -151,26 +203,30 @@ Figure: `plots/advers_protocol.png`.
 
 ## 7. Limits to state in the report
 
-- Three of six models, one run each, no baselines rerun.
+- Three of six models, no baselines rerun. One run each, except Qwen2.5-1.5B, which was repeated for the ablation.
 - We cannot say what caused the gaps without the authors' predictions.
 - The Qwen2.5-3B k=50 predictions were lost, so its OpenDom scores are missing
   from Tables 5 and 6.
 - The paper's Token Length and Average Ranking columns are not reproduced. Token counts were not
   recorded, and ranking needs the baselines.
+- The ablation covers one small model, with two runs per version (one for the version without ME). That is too
+  few to estimate run-to-run variation well.
 
 | Do not write | Write instead |
 |---|---|
 | "We reproduced Table 1" | "We reproduced the A-Mem rows for three of six models" |
 | "Our Adversarial score improves on the paper" | "Our model was misled more often than in the paper's run" |
-| "The differences are due to randomness" | "Randomness may contribute; we did not measure it" |
+| "The differences are due to randomness" | "Randomness may contribute; we measured it only for Qwen2.5-1.5B, with two runs" |
 | "Tables 5 and 6 confirm the results" | "The same answers show a similar pattern under other metrics" |
+| "Linking and evolution do not work" | "We measured no benefit from them on Qwen2.5-1.5B" |
+| "Without them, A-Mem is 20 times faster" | "Memory building needs about a quarter of the model calls" |
 
 ## 8. Suggested report structure
 
 1. **Introduction:** what A-Mem is and what we set out to reproduce.
 2. **Method in brief:** note construction, link generation, memory evolution, retrieval.
 3. **Setup:** section 2, including what was not run.
-4. **Results:** Table 1 and its figure, then findings 1 to 3.
+4. **Results:** Table 1 and its figure, findings 1 to 3, then the ablation (Table 3).
 5. **Discussion:** the Qwen2.5-3B gap, the Adversarial scoring with the necklace example, and the k=50 failure.
 6. **Limitations:** section 7.
 7. **Conclusion.**
@@ -188,6 +244,14 @@ Figure: `plots/advers_protocol.png`.
 > obtains 50.1 F1 when the trap is listed first and 31.8 when it is listed second. We therefore read these
 > gaps as differences in refusal behaviour, not in memory quality.
 
-> **Limitations.** Each result comes from a single run with sampling enabled, so we cannot separate
+> **Limitations.** Each Table 1 result comes from a single run with sampling enabled, so we cannot separate
 > run-to-run variation from systematic differences. We covered three of the six models and did not rerun
 > the baselines.
+
+> **Ablation.** On Qwen2.5-1.5B, removing memory evolution (-0.6 ±1.3 F1 points over all non-Adversarial
+> questions), or both link generation and evolution (-0.5 ±1.3 and +0.3 ±1.3 in two runs), did not measurably
+> change the scores. We therefore did not observe the large drops the paper reports for GPT-4o-mini. One
+> possible reason is that the small model often copied the prompt's example text during evolution: 50% of the
+> notes ended with "updated context sentence" as their context. We did not test whether this lowers the scores.
+> Conversations were evaluated in parallel to reduce runtime. Each has an independent memory, so this does not
+> affect the method.
