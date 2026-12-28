@@ -298,18 +298,37 @@ def retrieve_memories(
 # ---------------------------------------------------------------------------
 
 
+def _read_hf_token_from_env_file(env_path: Path) -> Optional[str]:
+    if not env_path.is_file():
+        return None
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        if line.startswith("export "):
+            line = line[len("export "):].strip()
+        key, val = line.split("=", 1)
+        if key.strip() in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN"):
+            val = val.strip().strip('"').strip("'")
+            if val:
+                return val
+    return None
+
+
 def configure_hf_token(
     repo_root: Optional[Path] = None,
     token: Optional[str] = None,
     required: bool = False,
+    work_dir: Optional[Path] = None,
 ) -> Optional[str]:
     """Resolve a Hugging Face token and export it for transformers and vLLM.
 
     Lookup order:
       1. Explicit `token` argument.
       2. `HF_TOKEN` or `HUGGING_FACE_HUB_TOKEN` in `os.environ`.
-      3. Google Colab Secrets (`google.colab.userdata.get("HF_TOKEN")`).
-      4. Local `.env` file at `repo_root / ".env"`.
+      3. `.env` file in `work_dir` (e.g. Google Drive) or `repo_root`.
+      4. Cached Hugging Face Hub token (`huggingface_hub.get_token()`).
+      5. Google Colab Secrets (`google.colab.userdata.get("HF_TOKEN")`).
 
     Exports both `HF_TOKEN` and `HUGGING_FACE_HUB_TOKEN` into `os.environ` so
     child processes (including the vLLM server) authenticate automatically.
@@ -322,6 +341,24 @@ def configure_hf_token(
             or ""
         ).strip() or None
 
+    if not resolved:
+        for base_dir in (work_dir, repo_root):
+            if base_dir is None:
+                continue
+            resolved = _read_hf_token_from_env_file(Path(base_dir).resolve() / ".env")
+            if resolved:
+                break
+
+    if not resolved:
+        try:
+            from huggingface_hub import get_token as hf_get_token
+
+            cached = hf_get_token()
+            if cached and str(cached).strip():
+                resolved = str(cached).strip()
+        except Exception:
+            pass
+
     if not resolved and "google.colab" in sys.modules:
         try:
             from google.colab import userdata
@@ -332,23 +369,6 @@ def configure_hf_token(
         except Exception:
             pass
 
-    if not resolved and repo_root is not None:
-        env_path = Path(repo_root).resolve() / ".env"
-        if env_path.is_file():
-            for raw_line in env_path.read_text(encoding="utf-8").splitlines():
-                line = raw_line.strip()
-                if not line or line.startswith("#") or "=" not in line:
-                    continue
-                if line.startswith("export "):
-                    line = line[len("export "):].strip()
-                key, val = line.split("=", 1)
-                key = key.strip()
-                if key in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN"):
-                    val = val.strip().strip('"').strip("'")
-                    if val:
-                        resolved = val
-                        break
-
     if resolved:
         os.environ["HF_TOKEN"] = resolved
         os.environ["HUGGING_FACE_HUB_TOKEN"] = resolved
@@ -357,9 +377,9 @@ def configure_hf_token(
     if required:
         raise RuntimeError(
             "Hugging Face token (HF_TOKEN) is required for gated models such as "
-            "meta-llama/Llama-3.2-1B-Instruct. Add HF_TOKEN to Colab Secrets "
-            "(key icon in the left sidebar), export HF_TOKEN in your environment, "
-            "or put HF_TOKEN=... in .env."
+            "meta-llama/Llama-3.2-1B-Instruct. Set os.environ['HF_TOKEN'], put "
+            "HF_TOKEN=... in WORK_DIR/.env (Google Drive) or REPO_ROOT/.env, "
+            "enter it at the prompt, or add HF_TOKEN to Colab Secrets (Colab web UI only)."
         )
     return None
 
@@ -376,29 +396,40 @@ def verify_hf_model_access(
         or None
     )
     try:
-        from huggingface_hub import HfApi
+        from huggingface_hub import HfApi, hf_hub_url
     except ImportError:
         return
 
     api = HfApi(token=resolved_token)
     try:
         info = api.model_info(model_name, token=resolved_token)
+        # model_info() succeeds on public metadata even when gated file access is denied,
+        # so probe config.json metadata to verify actual gated repo authorization.
+        if getattr(info, "gated", False):
+            if not resolved_token:
+                raise RuntimeError(
+                    f"Model '{model_name}' is gated on Hugging Face, but HF_TOKEN is not set. "
+                    "Set HF_TOKEN via WORK_DIR/.env, os.environ, or Colab Secrets before starting vLLM."
+                )
+            api.get_hf_file_metadata(
+                hf_hub_url(model_name, filename="config.json"),
+                token=resolved_token,
+            )
+    except RuntimeError:
+        raise
     except Exception as exc:
         msg = str(exc)
         if any(code in msg for code in ("401", "403", "GatedRepoError", "Unauthorized")):
             raise RuntimeError(
                 f"Cannot access gated Hugging Face model '{model_name}'. "
-                f"1) Accept the model license at https://huggingface.co/{model_name}, "
-                "2) create a HF read token, and 3) set HF_TOKEN in Colab Secrets or "
-                f"os.environ. Original error: {exc}"
+                f"1) Request and wait for approval at https://huggingface.co/{model_name} "
+                "(page must say 'You have been granted access'), "
+                "2) use a HF 'Read' token (or enable 'Read access to contents of all public "
+                "gated repos you can access' on a Fine-grained token), and "
+                "3) update HF_TOKEN in WORK_DIR/.env or os.environ. "
+                f"Original error: {exc}"
             ) from exc
         raise
-
-    if getattr(info, "gated", False) and not resolved_token:
-        raise RuntimeError(
-            f"Model '{model_name}' is gated on Hugging Face, but HF_TOKEN is not set. "
-            "Set HF_TOKEN via Colab Secrets or os.environ before starting vLLM."
-        )
 
 
 def make_token_counter(model_name: str) -> Callable[[str], int]:
