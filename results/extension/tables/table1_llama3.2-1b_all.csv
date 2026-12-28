@@ -1,0 +1,6 @@
+version,MultiHop_f1,MultiHop_bleu1,MultiHop_f1_change,MultiHop_f1_margin95,Temporal_f1,Temporal_bleu1,Temporal_f1_change,Temporal_f1_margin95,OpenDom_f1,OpenDom_bleu1,OpenDom_f1_change,OpenDom_f1_margin95,SingleHop_f1,SingleHop_bleu1,SingleHop_f1_change,SingleHop_f1_margin95,Advers_f1,Advers_bleu1,Advers_f1_change,Advers_f1_margin95,non-Advers_f1,non-Advers_bleu1,non-Advers_f1_change,non-Advers_f1_margin95,rank_f1,rank_bleu1,rank_no_advers_f1,rank_no_advers_bleu1,token_length
+original,16.66,13.01,0.0,0.0,12.29,7.85,0.0,0.0,14.78,12.02,0.0,0.0,25.57,18.17,0.0,0.0,37.5,30.13,0.0,0.0,20.49,14.69,0.0,0.0,3.6,3.8,3.25,3.5,2687
+original_cut,16.67,13.6,0.01,2.6,11.14,7.12,-1.15,2.91,13.65,11.54,-1.12,4.04,25.57,18.34,0.01,1.95,38.28,31.37,0.78,4.32,20.19,14.71,-0.3,1.34,3.4,3.6,3.25,3.5,1467
+graph_spec,16.45,12.77,-0.2,2.44,10.74,6.44,-1.55,2.86,10.46,9.64,-4.31,4.35,27.93,19.76,2.36,2.05,39.51,31.59,2.02,4.24,21.16,15.07,0.66,1.37,4.2,4.2,4.5,4.5,1444
+graph_tuned,19.77,14.57,3.11,2.96,16.04,8.95,3.75,3.61,11.61,10.16,-3.17,5.31,39.13,27.81,13.57,2.38,45.63,36.4,8.14,4.33,29.06,20.35,8.56,1.65,2.2,2.2,2.5,2.5,1428
+graph_tuned_k20,20.14,15.7,3.49,2.8,18.37,11.1,6.08,3.63,13.48,12.17,-1.3,4.11,39.22,28.4,13.66,2.32,42.89,35.34,5.39,4.33,29.78,21.46,9.28,1.6,1.6,1.2,1.5,1.0,2789

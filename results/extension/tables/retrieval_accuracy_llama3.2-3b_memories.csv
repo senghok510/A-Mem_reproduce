@@ -1,0 +1,13 @@
+split,version,MultiHop,Temporal,OpenDom,SingleHop,all,change_vs_original,margin_95,notes_shown
+held_out,original,38.54,49.9,32.0,50.24,46.93,0.0,0.0,27.13
+held_out,original_cut,27.21,41.31,19.69,44.64,39.25,-7.68,1.65,10.0
+held_out,graph_spec,28.2,50.0,28.32,52.21,45.93,-1.0,2.46,10.0
+held_out,graph_tuned,40.6,73.03,38.51,86.03,72.13,25.21,3.56,10.0
+held_out,graph_tuned_k20,53.69,80.1,48.7,92.12,79.95,33.02,3.48,20.0
+held_out,"original, question+keywords",39.36,63.23,45.21,55.85,53.79,6.86,2.85,26.34
+used_for_tuning,original,42.48,55.66,42.42,53.43,51.2,0.0,0.0,26.16
+used_for_tuning,original_cut,26.96,51.98,36.74,46.13,43.21,-8.0,1.7,10.0
+used_for_tuning,graph_spec,30.57,62.71,34.09,53.95,50.23,-0.98,2.41,10.0
+used_for_tuning,graph_tuned,48.31,86.65,43.75,84.69,75.92,24.72,3.56,10.0
+used_for_tuning,graph_tuned_k20,61.2,90.81,48.48,90.67,82.75,31.55,3.44,20.0
+used_for_tuning,"original, question+keywords",48.55,69.98,39.02,60.05,58.72,7.52,3.05,24.88

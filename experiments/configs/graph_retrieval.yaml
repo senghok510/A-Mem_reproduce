@@ -1,0 +1,57 @@
+# Extension: graph retrieval (hybrid search + Personalized PageRank) against the original A-Mem retrieval,
+# on the Table 1 task with Llama-3.2-1B. Specification: docs/implement-graph-retrieval.md.
+# extension/run_eval.py reads only the versions section. The rest is the plan for the comparison.
+status: done on all 10 conversations, one run per version; report 5-9 (held out from tuning) separately
+
+versions:
+  original:                           # A-Mem: the 10 closest notes plus the notes linked to them (about 17 in total with Llama-3.2-1B)
+    {retrieval: original, k: 10}
+  original_cut:                       # the 10 closest notes only, the same amount of text as graph_spec
+    {retrieval: original_cut, k: 10}
+  graph_spec:                         # docs/implement-graph-retrieval.md, unchanged
+    {retrieval: graph, k: 10, s: 5, w: 0.6, restart: 0.5}
+  graph_tuned: &tuned
+    retrieval: graph
+    k: 10
+    query: question+keywords          # A-Mem searches with the generated keywords only
+    stem: true                        # BM25 matches word forms and ignores common words
+    fusion: score                     # add the scores instead of the ranks
+    bm25_weight: 1
+    s: 3
+    start_power: 4                    # PageRank starts mostly from the best matches
+    w: 0.4
+    restart: 0.4
+    link_weight: 0.1                  # A-Mem's links
+    turn_weight: 1                    # extra edges between nearby messages of the same session
+    turn_window: 2                    # up to 2 messages apart, with half the weight at distance 2
+  graph_tuned_k20: {<<: *tuned, k: 20}
+
+tuning:                               # done with recall of the evidence messages, without generating answers
+  used_for_tuning: [0, 1, 2, 3, 4]    # conversations; report results on the others separately
+  held_out: [5, 6, 7, 8, 9]
+  memories: [Llama-3.2-3B, Qwen2.5-3B, Qwen2.5-1.5B]
+
+experiment:
+  code: [extension/graph_retrieval.py, extension/run_eval.py, extension/retrieval_accuracy.py, extension/run_comparison.sh, extension/compare.py]
+  model: meta-llama/Llama-3.2-1B-Instruct
+  dataset: a_mem/data/locomo10.json   # 10 conversations, 1986 questions
+  seed: 42                            # only sets the order of the two Advers options
+  order: original first, because it builds the memories that all versions use
+  embedding_model: all-MiniLM-L6-v2
+  metrics: [f1, bleu1]
+  advers_reference: adversarial_answer
+
+server:
+  backend: vllm                       # 0.34.0
+  dtype: float16
+  enforce_eager: true
+  gpu_memory_utilization: 0.85
+  max_model_len: 32768                # Table 1 used 8192; same limit for all versions, so no long prompt is rejected
+
+generation:
+  temperature: 0.7
+  temperature_advers: 0.5
+  max_tokens: 1000
+
+work_dir: a_mem/cached_memories_extension_llama3.2-1b
+raw_results: results/extension/raw/llama3.2-1b_<version>/conv_<N>.json
