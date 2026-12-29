@@ -15,12 +15,12 @@ comparable to the paper. Put changes in `extension/` or `baselines/`, and harnes
 `experiments/`.
 
 **Faithful-reproduction work lives in `reproduction/` subfolders:** `experiments/reproduction/`,
-`analysis/reproduction/`, `results/reproduction/{raw,tables}/`, `plots/reproduction/`. These follow the
+`analysis/reproduction/`, `results/reproduction/{raw,tables}/`, `plots/locomo/reproduction/`. These follow the
 paper's protocol with no changes or improvements. Anything beyond that (side analyses such as
-`plots/advers_protocol.png`, baselines, the extension) goes outside those subfolders.
+`plots/locomo/reproduction/advers_protocol/`, baselines, the extension) goes outside those subfolders.
 
-`baselines/full_context.py`, `extension/`, and `experiments/run_example.sh` are stubs
-(`NotImplementedError` / TODO). The README's "Reproducing each table" table is also still a TODO.
+`baselines/full_context.py` and `experiments/run_example.sh` are stubs (`NotImplementedError` / TODO).
+The extension (graph retrieval, LoCoMo and EverMemBench runs) is described in `extension/README.md`. The README's "Reproducing each table" table is also still a TODO.
 
 ## Environment
 

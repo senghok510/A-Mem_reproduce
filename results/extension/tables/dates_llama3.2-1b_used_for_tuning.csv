@@ -1,0 +1,5 @@
+version,MultiHop,MultiHop_change,MultiHop_margin95,Temporal,Temporal_change,Temporal_margin95,OpenDom,OpenDom_change,OpenDom_margin95,SingleHop,SingleHop_change,SingleHop_margin95,Advers,Advers_change,Advers_margin95,non-Advers,non-Advers_change,non-Advers_margin95,refused,refused_change,refused_margin95,date,date_change,date_margin95,date_any_year,date_any_year_change,date_any_year_margin95
+original,15.409,0.0,0.0,13.89,0.0,0.0,6.862,0.0,0.0,26.269,0.0,0.0,36.081,0.0,0.0,20.539,0.0,0.0,51.055,0.0,0.0,1.481,0.0,0.0,5.185,0.0,0.0
+original_dates,16.232,0.823,3.701,23.202,9.313,5.655,9.376,2.514,3.525,25.439,-0.83,2.589,37.338,1.257,5.53,22.296,1.756,1.986,45.57,-5.485,6.848,10.37,8.889,5.241,15.556,10.37,6.92
+graph_tuned,21.082,0.0,0.0,15.176,0.0,0.0,7.152,0.0,0.0,38.9,0.0,0.0,47.184,0.0,0.0,28.806,0.0,0.0,35.443,0.0,0.0,0.741,0.0,0.0,8.148,0.0,0.0
+graph_dates,17.035,-4.047,3.709,21.927,6.751,5.128,12.105,4.953,5.605,37.582,-1.318,2.765,46.081,-1.103,4.8,29.01,0.204,2.014,36.287,0.844,6.419,6.667,5.926,4.498,14.815,6.667,6.582

@@ -1,0 +1,6 @@
+version,MultiHop,MultiHop_change,MultiHop_margin95,Temporal,Temporal_change,Temporal_margin95,OpenDom,OpenDom_change,OpenDom_margin95,SingleHop,SingleHop_change,SingleHop_margin95,Advers,Advers_change,Advers_margin95,non-Advers,non-Advers_change,non-Advers_margin95,refused,refused_change,refused_margin95
+graph_tuned,21.082,0.0,0.0,15.176,0.0,0.0,7.152,0.0,0.0,38.9,0.0,0.0,47.184,0.0,0.0,28.806,0.0,0.0,35.443,0.0,0.0
+graph_speaker,21.267,0.185,3.541,15.742,0.565,4.399,7.13,-0.023,2.984,38.426,-0.474,2.668,42.301,-4.883,5.463,28.695,-0.111,1.847,35.443,0.0,7.129
+graph_speaker_check,19.191,-1.892,3.734,17.057,1.881,4.338,10.414,3.261,6.408,36.525,-2.374,2.867,36.873,-10.311,5.703,27.733,-1.073,1.976,27.426,-8.017,6.706
+original,15.409,0.0,0.0,13.89,0.0,0.0,6.862,0.0,0.0,26.269,0.0,0.0,36.081,0.0,0.0,20.539,0.0,0.0,51.055,0.0,0.0
+original_speaker_check,15.248,-0.161,3.901,17.117,3.227,4.817,5.722,-1.14,2.71,24.612,-1.657,2.66,36.756,0.675,5.59,20.192,-0.347,1.914,35.865,-15.19,7.344

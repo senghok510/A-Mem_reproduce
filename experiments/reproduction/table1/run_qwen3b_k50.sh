@@ -239,7 +239,7 @@ if [ -f "$OUT" ]; then
     else
         log "Result looks healthy: $OUT"
         "$AMEM_PYTHON" "$REPO/analysis/reproduction/table1.py" || true
-        "$AMEM_PYTHON" "$REPO/plots/table1/plot_table1.py" || true
+        "$AMEM_PYTHON" "$REPO/plots/locomo/reproduction/table1/plot_table1.py" || true
     fi
 else
     log "WARNING: no result file was written (a killed run loses predictions but keeps its caches)"

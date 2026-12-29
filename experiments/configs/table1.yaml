@@ -8,7 +8,7 @@ scripts:
   run: experiments/reproduction/table1/run_all_experiments.sh
   rerun_k50: experiments/reproduction/table1/run_qwen3b_opendom.sh
   score: analysis/reproduction/table1.py
-  plot: plots/table1/plot_table1.py
+  plot: plots/locomo/reproduction/table1/plot_table1.py
 
 dataset: a_mem/data/locomo10.json     # 10 conversations, 1986 questions
 seed: 42                              # only sets the order of the two Advers options

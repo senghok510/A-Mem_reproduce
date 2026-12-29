@@ -8,7 +8,7 @@
 #   1. Restore any missing k=10 result file from git history (commit 4dbfb08).
 #      Files already in results/reproduction/raw/ are never overwritten.
 #   2. Print ours vs paper and write results/reproduction/tables/table6_amem.csv.
-#   3. Draw plots/table6/table6_ours_vs_paper.png.
+#   3. Draw plots/locomo/reproduction/table6/table6_ours_vs_paper.png.
 #
 # qwen2.5-3b OpenDom needs amem_qwen2.5-3b_k50.json, from table1/run_qwen3b_opendom.sh. Without it,
 # that cell shows n/a.
@@ -45,4 +45,4 @@ done
 
 echo
 "$PYTHON" "$REPO/analysis/reproduction/table6.py"
-"$PYTHON" "$REPO/plots/table6/plot_table6.py"
+"$PYTHON" "$REPO/plots/locomo/reproduction/table6/plot_table6.py"

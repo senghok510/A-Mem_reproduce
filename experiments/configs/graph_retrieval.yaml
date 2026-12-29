@@ -1,6 +1,6 @@
 # Extension: graph retrieval (hybrid search + Personalized PageRank) against the original A-Mem retrieval,
 # on the Table 1 task with Llama-3.2-1B. Specification: docs/implement-graph-retrieval.md.
-# extension/run_eval.py reads only the versions section. The rest is the plan for the comparison.
+# The code reads the versions and tuning sections (extension/common.py). The rest is the plan for the comparison.
 status: done on all 10 conversations, one run per version; report 5-9 (held out from tuning) separately
 
 versions:
@@ -25,6 +25,19 @@ versions:
     turn_weight: 1                    # extra edges between nearby messages of the same session
     turn_window: 2                    # up to 2 messages apart, with half the weight at distance 2
   graph_tuned_k20: {<<: *tuned, k: 20}
+  # Ablation: graph_tuned with one part removed; the other settings are not tuned again.
+  no_graph: {<<: *tuned, w: 1}                    # the final score is S only, PageRank has no effect
+  no_bm25: {<<: *tuned, bm25_weight: 0}           # S is the embedding similarity only
+  no_question: {<<: *tuned, query: keywords}      # search with the generated keywords only, like A-Mem
+  no_links: {<<: *tuned, link_weight: 0}          # graph of nearby messages only (evidence test only)
+  no_neighbours: {<<: *tuned, turn_weight: 0}     # graph of A-Mem's links only (evidence test only)
+  # Same search as above, other answer prompt (extension/method/answer_prompt.py). Goal: fewer traps accepted in Advers.
+  graph_speaker: {<<: *tuned, prompt: [clear_speaker]}
+  graph_speaker_check: {<<: *tuned, prompt: [clear_speaker, check_person]}
+  original_speaker_check: {retrieval: original, k: 10, prompt: [clear_speaker, check_person]}
+  # Same search again; relative time words in the messages get their date (extension/method/dates.py). Goal: Temporal.
+  original_dates: {retrieval: original, k: 10, prompt: [resolve_dates]}
+  graph_dates: {<<: *tuned, prompt: [resolve_dates]}
 
 tuning:                               # done with recall of the evidence messages, without generating answers
   used_for_tuning: [0, 1, 2, 3, 4]    # conversations; report results on the others separately
@@ -32,7 +45,7 @@ tuning:                               # done with recall of the evidence message
   memories: [Llama-3.2-3B, Qwen2.5-3B, Qwen2.5-1.5B]
 
 experiment:
-  code: [extension/graph_retrieval.py, extension/run_eval.py, extension/retrieval_accuracy.py, extension/run_comparison.sh, extension/compare.py]
+  code: extension/                    # see extension/README.md
   model: meta-llama/Llama-3.2-1B-Instruct
   dataset: a_mem/data/locomo10.json   # 10 conversations, 1986 questions
   seed: 42                            # only sets the order of the two Advers options

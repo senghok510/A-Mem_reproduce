@@ -7,7 +7,7 @@ metrics: [meteor, sbert_similarity]   # upstream's code; SBERT model is all-Mini
 scripts:
   run: experiments/reproduction/table6/run_table6.sh
   score: analysis/reproduction/table6.py
-  plot: plots/table6/plot_table6.py
+  plot: plots/locomo/reproduction/table6/plot_table6.py
 
 predictions_from: experiments/configs/table1.yaml
 raw_results_commit: 4dbfb08           # run_table6.sh restores missing k=10 files from here
@@ -25,4 +25,4 @@ models:
     in_plot: true
 
 output: results/reproduction/tables/table6_amem.csv
-figure: plots/table6/table6_ours_vs_paper.png
+figure: plots/locomo/reproduction/table6/table6_ours_vs_paper.png

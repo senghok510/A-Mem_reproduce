@@ -7,7 +7,7 @@ metrics: [rouge2, rougeL]             # F-measure, with stemming (upstream's cal
 scripts:
   run: experiments/reproduction/table5/run_table5.sh
   score: analysis/reproduction/table5.py
-  plot: plots/table5/plot_table5.py
+  plot: plots/locomo/reproduction/table5/plot_table5.py
 
 predictions_from: experiments/configs/table1.yaml
 raw_results_commit: 4dbfb08           # run_table5.sh restores missing k=10 files from here
@@ -25,4 +25,4 @@ models:
     in_plot: true
 
 output: results/reproduction/tables/table5_amem.csv
-figure: plots/table5/table5_ours_vs_paper.png
+figure: plots/locomo/reproduction/table5/table5_ours_vs_paper.png

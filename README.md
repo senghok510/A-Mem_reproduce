@@ -18,7 +18,9 @@ Reproduction of *A-Mem: Agentic Memory for LLM Agents* (Xu et al., 2025,
 | `results/reproduction/{raw,tables}/` | Reproduction predictions and Table 1 CSV |
 | `analysis/` | Notebooks and scripts that make figures |
 | `analysis/reproduction/` | Table 1 comparison against the paper |
-| `plots/reproduction/` | Table 1 figures (ours vs paper) |
+| `plots/locomo/reproduction/` | LoCoMo figures, ours vs paper (one folder per table) |
+| `plots/locomo/extension/` | LoCoMo figures, our method vs A-Mem: `table1/`, `table5/`, `table6/` scores, `table3/` ablation |
+| `plots/evermem/` | EverMemBench figures, our method vs A-Mem: `table1/` scores, `table3/` what the graph adds |
 | `report/` | LaTeX source and PDF |
 | `docs/` | Paper notes |
 
