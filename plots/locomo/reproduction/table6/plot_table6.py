@@ -79,13 +79,10 @@ def main() -> None:
     fig.legend(handles=[Patch(facecolor=c, label=s) for s, c in COLORS.items()],
                loc="upper right", bbox_to_anchor=(0.99, 0.985), frameon=False,
                fontsize=9, labelcolor=TEXT_2, ncols=2)
-    fig.suptitle("A-Mem on LoCoMo-10, Table 6 (METEOR, SBERT): our reproduction vs the paper",
-                 fontsize=13, color=TEXT_1, x=0.012, ha="left", y=0.975)
     missing = [f"{m} {c}" for m, pair in table.items() for c in CATEGORIES if not pair["ours"][f"{c}_meteor"]]
     if missing:
-        fig.text(0.012, 0.012, f"n/a: no result file at the paper's k for {', '.join(missing)}.",
-                 fontsize=8.5, color=TEXT_2)
-    fig.tight_layout(rect=(0, 0.03 if missing else 0, 1, 0.95))
+        print("n/a: no result file at the paper's k for " + ", ".join(missing))
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(OUT, dpi=200, facecolor=SURFACE)
     print(f"Wrote {OUT.relative_to(ROOT)}")
 

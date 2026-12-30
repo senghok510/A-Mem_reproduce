@@ -15,21 +15,17 @@ from matplotlib.patheffects import withStroke
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from extension_style import COLOR, MODELS, SURFACE, TEXT_1, TEXT_2, bar, finish, plt, read, style  # noqa: E402
+from extension_style import COLOR, SURFACE, TEXT_1, TEXT_2, bar, finish, plt, read, style  # noqa: E402
 
 RUN = sys.argv[1] if len(sys.argv) > 1 else "llama3.2-3b_n2500"
-TAG, LIMIT = RUN.rsplit("_n", 1)
-NAME = MODELS.get(TAG, TAG)
-VERSIONS = [("original", "original A-Mem", COLOR["original"]), ("no_graph", "ours, without the graph", COLOR["no_graph"]),
-            ("graph_tuned", "ours, with the graph", COLOR["graph_tuned"])]
+VERSIONS = [("original", "original A-Mem", COLOR["original"]), ("no_graph", "without the graph", COLOR["no_graph"]),
+            ("graph_tuned", "graph algorithm", COLOR["graph_tuned"])]
 LEGEND = [(label, color) for _, label, color in VERSIONS]
 WRITTEN = ["one fact", "several facts", "duration", "written (F1)"]             # the last one of each list is the average
 CHOICE = ["constraint", "proactivity", "update", "style", "skill", "role", "multiple choice (accuracy)"]
 PANELS = [("Written answers", "F1", WRITTEN), ("Multiple choice", "Accuracy", CHOICE)]
 T = {(r["group"], r["version"]): r for r in read(f"evermem_{RUN}.csv")}
 ALL = "all (evidence only)"
-SCOPE = (f"EverMemBench, 5 projects, first {int(LIMIT):,} messages of each, {int(T[ALL, 'original']['questions']):,} questions, "
-         "one run. Settings tuned on LoCoMo, not on this benchmark.")
 
 
 def positions(groups: list[str]) -> list[float]:
@@ -60,9 +56,7 @@ def scores() -> None:
         text.set(path_effects=[withStroke(linewidth=3, foreground=SURFACE)], zorder=6)
     axes[1].annotate("guessing: 25%", (1, 25), xycoords=("axes fraction", "data"), xytext=(4, 0), textcoords="offset points",
                      va="center", fontsize=8.5, color=TEXT_2, annotation_clip=False)
-    finish(fig, f"Our method against the original A-Mem on EverMemBench, {NAME}",
-           f"{SCOPE}\nIn brackets: number of questions.",
-           HERE / f"table1/scores_{RUN}.png", LEGEND)
+    finish(fig, HERE / f"table1/scores_{RUN}.png", LEGEND)
 
 
 def changes(ax, groups: list[str], versions, reference: str) -> None:
@@ -92,9 +86,7 @@ def change() -> None:
         changes(ax, groups, VERSIONS[1:], "original")
         ax.set_ylabel(f"{metric} change from the original (points)", fontsize=9, color=TEXT_2)
         ax.set_title(f"{title}, change with 95% margin", fontsize=11, color=TEXT_1, loc="left", pad=10)
-    finish(fig, f"What our method changes on EverMemBench, {NAME}",
-           f"{SCOPE}\nA line that crosses 0 means no clear difference; margins do not cover run-to-run variation. In brackets: number of questions.",
-           HERE / f"table1/change_{RUN}.png", LEGEND)
+    finish(fig, HERE / f"table1/change_{RUN}.png", LEGEND)
 
 
 def graph() -> None:
@@ -115,9 +107,7 @@ def graph() -> None:
         ax.set_xlim(-3, 7.5)
         ax.set_xlabel("Points added by the graph", fontsize=9, color=TEXT_2)
         ax.set_title(title, fontsize=11, color=TEXT_1, loc="left", pad=10)
-    finish(fig, f"What the graph adds to the same search without it, EverMemBench, {NAME}",
-           f"{SCOPE}\nLines: 95% margins; a line that crosses 0 means no clear difference. In brackets: number of questions.",
-           HERE / f"table3/graph_{RUN}.png")
+    finish(fig, HERE / f"table3/graph_{RUN}.png")
 
 
 scores()

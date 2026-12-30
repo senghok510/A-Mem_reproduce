@@ -44,16 +44,13 @@ def bar(ax, x: float, y: float, color: str, width: float) -> None:
     ax.text(x, y + 0.6, one_decimal(y), ha="center", va="bottom", fontsize=8, color=TEXT_2)
 
 
-def finish(fig, title: str, note: str, path: Path, versions=()) -> None:
-    """versions: (label, colour) pairs for the legend; none for a figure without one."""
+def finish(fig, path: Path, versions=()) -> None:
+    """versions: (label, colour) pairs for the legend; none for a figure without one. Title and notes go in the report's captions."""
     height = fig.get_figheight()
-    fig.text(0.012, 1 - 0.15 / height, title, fontsize=13, color=TEXT_1, va="top")  # not suptitle: tight_layout adds space for it
     if versions:
         fig.legend(handles=[Patch(facecolor=c, label=label) for label, c in versions], loc="upper left",
-                   bbox_to_anchor=(0.006, 1 - 0.42 / height), frameon=False, fontsize=9, labelcolor=TEXT_2, ncols=5)
-    fig.text(0.012, 0.1 / height, note, fontsize=8.5, color=TEXT_2, va="bottom")
-    top = 0.85 if versions else 0.5
-    fig.tight_layout(rect=(0, (0.25 + 0.16 * (note.count("\n") + 1)) / height, 1, 1 - top / height))
+                   bbox_to_anchor=(0.006, 1 - 0.05 / height), frameon=False, fontsize=9, labelcolor=TEXT_2, ncols=5)
+    fig.tight_layout(rect=(0, 0, 1, 1 - (0.42 if versions else 0) / height))
     fig.savefig(path, dpi=200, facecolor=SURFACE)
     plt.close(fig)
     print(f"Wrote {path.relative_to(ROOT)}")

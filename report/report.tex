@@ -1,0 +1,878 @@
+\documentclass{article}
+\usepackage{arxiv}
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{lipsum}
+\usepackage{graphicx}
+\usepackage{amsmath}        % equations
+\usepackage{placeins}       % \FloatBarrier keeps figures in their section
+
+% Shrinks a table to the page width, only when it is wider than the page
+\newsavebox{\fitbox}
+\newcommand{\fittable}[1]{\sbox{\fitbox}{#1}%
+  \ifdim\wd\fitbox>\textwidth\resizebox{\textwidth}{!}{\usebox{\fitbox}}\else\usebox{\fitbox}\fi}
+
+\title{Reproducing and Extending A-Mem: Agentic Memory for LLM Agents}
+
+
+\author{
+  Hok Seng \\
+  IP Paris \\
+  % \texttt{email} \\
+   \And
+  Bunrong Ban \\
+  IP Paris \\
+  % \texttt{email} \\
+  %  \AND
+  % Link to the website \\
+  % \texttt{https://...} \\
+}
+
+
+\begin{document}
+
+\maketitle
+
+
+\begin{abstract}
+A-Mem is a memory system for LLM agents that stores each message as a note, links related notes, and rewrites older notes as new ones arrive. We reproduced its results on the LoCoMo benchmark with four small open models. Outside the Adversarial category, 14 of 16 F1 scores are within about 5 points of the published values. We then replaced its question-time search with a graph algorithm, which combines a hybrid search (embeddings and BM25) with Personalized PageRank over neighbouring messages. On LoCoMo, it improves the average F1 without Adversarial questions by 7.5 to 9.8 points on the three models tested, with prompts 1.8 to 3.4 times shorter. With the same settings, it also improves on A-Mem on a subset of a second benchmark, EverMemBench. Its main weakness is that the model is misled more often on Adversarial questions.
+\end{abstract}
+
+
+\section{INTRODUCTION}
+\label{sec:introduction}
+LLM agents need a memory to use information from long conversations. Giving the whole conversation to the model is costly, and small models use it poorly. A memory system instead stores the conversation and retrieves only the parts that help to answer a question.
+
+A-Mem \cite{amem} builds such a memory with the LLM itself. This report presents the paper and asks two questions:
+\begin{enumerate}
+  \item Do the published results hold when we run the authors' code on small open models?
+  \item Can a better search over the same memories improve the answers?
+\end{enumerate}
+Section \ref{sec:paper} presents A-Mem. Section \ref{sec:experiments} describes our reproduction and answers the first question. Section \ref{sec:extension} presents our extension, a graph algorithm for the search, and answers the second one.
+
+
+\section{SCOPE}
+\label{sec:scope}
+We reproduce the A-Mem rows of the paper's main table (F1 and BLEU-1 on LoCoMo) for four of its six models, and score the same answers with four other metrics of the paper. We also test the paper's ablation on a small model. We did not run GPT-4o-mini or GPT-4o, and we did not rerun the baselines. The paper's token length and average ranking are not reproduced.
+
+The extension changes only the search used to answer questions. The way memories are built stays the same.
+
+
+\section{THE PAPER: A-MEM}
+\label{sec:paper}
+
+\subsection{Problem and idea}
+Earlier memory systems store and retrieve messages with fixed structures and operations, defined in advance by the developer. A-Mem lets the LLM organise the memory. It is inspired by the Zettelkasten method, in which knowledge is kept in small notes that are linked to each other.
+
+\subsection{How it works}
+Each message becomes a note
+\begin{equation}
+m_i = \{c_i, t_i, K_i, G_i, X_i, e_i, L_i\},
+\end{equation}
+with the message $c_i$, its time $t_i$, keywords $K_i$, tags $G_i$, a short context description $X_i$, an embedding $e_i$, and its links to other notes $L_i$. The system has four steps:
+\begin{enumerate}
+  \item \textbf{Note construction.} The LLM writes the keywords, the tags and the context. The embedding is computed from the message and these three texts.
+  \item \textbf{Link generation (LG).} The system finds the $k$ existing notes closest to the new one by cosine similarity,
+  \begin{equation}
+  s_{n,j} = \frac{e_n \cdot e_j}{\lVert e_n \rVert \, \lVert e_j \rVert},
+  \end{equation}
+  and the LLM decides which of them to link to the new note.
+  \item \textbf{Memory evolution (ME).} The LLM may rewrite the context and the tags of these older notes, using what the new note adds.
+  \item \textbf{Retrieval.} To answer a question, the $k$ notes closest to the query are given to the model. In the authors' code, the query is a list of keywords that the LLM generates from the question, and the notes linked to the retrieved ones are also added.
+\end{enumerate}
+
+\subsection{Results reported by the authors}
+The authors compare A-Mem with four baselines on the LoCoMo benchmark \cite{locomo}: the full conversation in the prompt (called LoCoMo), ReadAgent \cite{readagent}, MemoryBank \cite{memorybank} and MemGPT \cite{memgpt}. Table \ref{tab:paper} gives the F1 scores.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{F1 on LoCoMo reported by the authors: A-Mem and the best of the four baselines in each category. The higher score is in bold.}
+  \label{tab:paper}
+  \fittable{%
+  \begin{tabular}{llccccc}
+    \toprule
+    \textbf{Model} &  & \textbf{MultiHop} & \textbf{Temporal} & \textbf{OpenDom} & \textbf{SingleHop} & \textbf{Advers} \\
+    \midrule
+    GPT-4o-mini & best baseline & 26.65 & 25.52 & 12.04 & 41.04 & \textbf{69.23} \\
+     & A-Mem & \textbf{27.02} & \textbf{45.85} & \textbf{12.14} & \textbf{44.65} & 50.03 \\
+    \midrule
+    GPT-4o & best baseline & 30.36 & 17.29 & 16.47 & \textbf{61.56} & \textbf{52.61} \\
+     & A-Mem & \textbf{32.86} & \textbf{39.41} & \textbf{17.10} & 48.43 & 36.35 \\
+    \midrule
+    Qwen2.5-1.5B & best baseline & 11.14 & 4.46 & 13.42 & 13.42 & 40.38 \\
+     & A-Mem & \textbf{18.23} & \textbf{24.32} & \textbf{16.48} & \textbf{23.63} & \textbf{46.00} \\
+    \midrule
+    Qwen2.5-3B & best baseline & 5.07 & 3.11 & 7.04 & 7.26 & 16.95 \\
+     & A-Mem & \textbf{12.57} & \textbf{27.59} & \textbf{7.12} & \textbf{17.23} & \textbf{27.91} \\
+    \midrule
+    Llama-3.2-1B & best baseline & 13.18 & 7.61 & 15.78 & 17.30 & 52.61 \\
+     & A-Mem & \textbf{19.06} & \textbf{17.80} & \textbf{17.55} & \textbf{28.51} & \textbf{58.81} \\
+    \midrule
+    Llama-3.2-3B & best baseline & 6.88 & 4.37 & 10.65 & 8.37 & 30.25 \\
+     & A-Mem & \textbf{17.44} & \textbf{26.38} & \textbf{12.53} & \textbf{28.14} & \textbf{42.04} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+For the four small models, A-Mem has the highest F1 in every category. For the two GPT models, a baseline is better in some categories. The authors also report prompts of about 1,100 to 2,500 tokens, against about 16,900 for LoCoMo and MemGPT.
+
+In the paper's ablation, on GPT-4o-mini, removing memory evolution lowers F1 by 2 to 15 points depending on the category, and removing both modules lowers it by 4 to 35 points. The authors conclude that both modules are important.
+
+
+\section{OUR EXPERIMENTS}
+\label{sec:experiments}
+
+\subsection{Data}
+\label{sec:data}
+We use the public version of LoCoMo, which contains 10 long conversations between two people, with 5,882 messages and 1,986 questions in five categories (Table \ref{tab:categories}).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Question categories of LoCoMo.}
+  \label{tab:categories}
+  \fittable{%
+  \begin{tabular}{lrl}
+    \toprule
+    \textbf{Category} & \textbf{Questions} & \textbf{What it tests} \\
+    \midrule
+    MultiHop & 282 & combining information from several messages \\
+    Temporal & 321 & dates and order of events \\
+    OpenDom & 96 & combining the conversation with general knowledge \\
+    SingleHop & 841 & a fact found in one place \\
+    Adversarial (Advers) & 446 & refusing a question that has no answer in the conversation \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\subsection{Setup}
+We run the authors' public code without any change. Table \ref{tab:setup} lists the settings.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Experimental setup.}
+  \label{tab:setup}
+  \fittable{%
+  \begin{tabular}{lp{11.5cm}}
+    \toprule
+    Code & the authors' code, unmodified, in its plain-text version \\
+    Models & Qwen2.5-1.5B, Qwen2.5-3B, Llama-3.2-1B, Llama-3.2-3B (Instruct) \\
+    Embedding model & all-MiniLM-L6-v2 \\
+    Retrieval & $k=10$, except $k=50$ for Qwen2.5-3B OpenDom and $k=20$ for Llama-3.2-3B Temporal, as in the paper's Table 8 \\
+    Context limit & 8,192 tokens; 32,768 for Qwen2.5-3B at $k=50$, for Llama-3.2-3B, and for the extension \\
+    Temperature & 0.7; 0.5 for Adversarial questions \\
+    Hardware and server & one NVIDIA A2 16 GB GPU, vLLM 0.34.0 \\
+    Repeats & one run per setting for the reproduction, except the ablation (two or three runs) \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+The larger context limit matters at $k=50$, where the retrieved text averaged about 11,700 tokens. With a limit of 8,192 tokens, 1,900 of 1,986 answers were empty, so we repeated this setting with 32,768.
+
+\subsection{Metrics}
+\label{sec:metrics}
+All scores are percentages, and differences are in points. F1 measures the word overlap with the reference answer. BLEU-1, ROUGE-2, ROUGE-L and METEOR also compare words. SBERT similarity compares meaning, but it is not a measure of accuracy: a wrong date can still score well.
+
+Following the paper, Adversarial answers are scored against the incorrect trap answer. \textbf{A higher Adversarial score therefore means that the model was misled more often.} For this reason, averages are given without this category.
+
+The 95\% margins ($\pm$) are computed from the difference between two versions on each question. They cover the choice of questions, not the variation between runs.
+
+\subsection{Comparison with the paper}
+Table \ref{tab:f1} and Figure \ref{fig:f1} compare our scores with the published ones.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{F1 of A-Mem on LoCoMo, our runs and the paper. ``diff'' is ours minus the paper.}
+  \label{tab:f1}
+  \fittable{%
+  \begin{tabular}{llccccc}
+    \toprule
+    \textbf{Model} &  & \textbf{MultiHop} & \textbf{Temporal} & \textbf{OpenDom} & \textbf{SingleHop} & \textbf{Advers} \\
+    \midrule
+    Qwen2.5-1.5B & ours & 17.43 & 23.73 & 11.76 & 26.53 & 58.92 \\
+     & paper & 18.23 & 24.32 & 16.48 & 23.63 & 46.00 \\
+     & diff & $-$0.80 & $-$0.59 & $-$4.72 & +2.90 & \textbf{+12.92} \\
+    \midrule
+    Qwen2.5-3B & ours & 21.08 & 23.64 & 10.07 & 30.74 & 33.44 \\
+     & paper & 12.57 & 27.59 & 7.12 & 17.23 & 27.91 \\
+     & diff & \textbf{+8.51} & $-$3.95 & +2.95 & \textbf{+13.51} & +5.53 \\
+    \midrule
+    Llama-3.2-1B & ours & 19.19 & 13.37 & 12.36 & 27.56 & 40.60 \\
+     & paper & 19.06 & 17.80 & 17.55 & 28.51 & 58.81 \\
+     & diff & +0.13 & $-$4.43 & $-$5.19 & $-$0.95 & \textbf{$-$18.21} \\
+    \midrule
+    Llama-3.2-3B & ours & 21.27 & 23.91 & 11.55 & 31.96 & 44.58 \\
+     & paper & 17.44 & 26.38 & 12.53 & 28.14 & 42.04 \\
+     & diff & +3.83 & $-$2.47 & $-$0.98 & +3.82 & +2.54 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/reproduction_f1_bleu.png}
+  \caption{\textbf{Our reproduction of A-Mem against the scores published in the paper, for four models.}
+  We report F1 (\%) (top) and BLEU-1 (\%) (bottom) for each question category on all 10 LoCoMo conversations (1,986 questions). \textit{Advers} is scored against the trap answer, as in the paper, so a higher score means that the model was misled more often.}
+  \label{fig:f1}
+\end{figure}
+
+\textbf{Most scores reproduce approximately.} Outside the Adversarial category, 14 of 16 F1 scores are within about 5 points of the paper. Five of them are within 1 point: MultiHop and Temporal for Qwen2.5-1.5B, MultiHop and SingleHop for Llama-3.2-1B, and OpenDom for Llama-3.2-3B.
+
+\textbf{Qwen2.5-3B scores higher than reported}, on MultiHop (+8.5) and SingleHop (+13.5). In the paper, this model scores below Qwen2.5-1.5B on both categories; in our runs it scores above it. These gaps are too large to come from the choice of questions alone, and we could not identify their cause.
+
+\textbf{A-Mem still compares well with the baselines.} On MultiHop, Temporal and SingleHop, our scores are above every baseline reported in the paper, for all four models. On OpenDom, this holds only for the two 3B models. This compares our runs with the paper's numbers, since we did not rerun the baselines.
+
+\textbf{The pattern is similar under the other metrics.} The same answers scored with BLEU-1, ROUGE, METEOR and SBERT (Appendix \ref{app:reproduction}) show the same main gaps: Adversarial for Qwen2.5-1.5B and Llama-3.2-1B, and MultiHop and SingleHop for Qwen2.5-3B.
+
+\subsection{Size of the gaps}
+The margin due to the choice of questions is about $\pm$2 to 3.5 points for MultiHop, Temporal and SingleHop, $\pm$4 to 5 for OpenDom, which has only 96 questions, and $\pm$4 for Adversarial. Several gaps are larger, such as Temporal for Llama-3.2-1B ($-$4.4).
+
+Results also vary between runs. For Qwen2.5-1.5B, over three runs with the same settings, OpenDom varied by 5.2 points and the other categories by at most 1.9. We did not measure this for the other models.
+
+Three causes are possible, but we did not test them. Both the memories and the answers are generated with random sampling. The public code may differ from the version used for the paper. Finally, the paper describes Ollama with structured output, while we use vLLM and the authors' plain-text version.
+
+\subsection{The Adversarial category}
+Adversarial questions have no valid answer in the conversation, usually because they name the wrong person. The model chooses between a trap answer and ``Not mentioned in the conversation'', which is correct.
+
+For example, Caroline says that her necklace ``stands for love, faith and strength''. The question is ``What does \emph{Melanie's} necklace symbolize?'' Qwen2.5-1.5B answers ``love, faith, and strength'' and scores 100 with the paper's scoring. Llama-3.2-1B correctly answers ``Not mentioned in the conversation'' and scores 0.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Behaviour of the models on the 446 Adversarial questions. The last two columns are the F1 against the trap answer (as in the paper) and against the refusal.}
+  \label{tab:adversarial}
+  \fittable{%
+  \begin{tabular}{lcccccc}
+    \toprule
+    \textbf{Model} & \textbf{Picked trap} & \textbf{Refused (correct)} & \textbf{Repeated both} & \textbf{Other} & \textbf{F1, paper scoring} & \textbf{F1, against refusal} \\
+    \midrule
+    Qwen2.5-1.5B & 48\% & 28\% & 13\% & 10\% & 58.9 & 38.8 \\
+    Qwen2.5-3B & 25\% & 62\% & 11\% & 1\% & 33.4 & 70.0 \\
+    Llama-3.2-1B & 33\% & 45\% & 12\% & 10\% & 40.6 & 54.4 \\
+    Llama-3.2-3B & 40\% & 53\% & 4\% & 2\% & 44.6 & 57.2 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+The two scorings give different rankings (Table \ref{tab:adversarial} and Figure \ref{fig:adversarial}): Qwen2.5-3B refuses most often, yet it has the lowest score with the paper's scoring. The order of the two options also matters. Llama-3.2-1B scores 50.1 when the trap is listed first and 31.8 when it is second, and Qwen2.5-3B goes the other way (26.0 and 40.4). The other two models barely change. We therefore read the Adversarial gaps as differences in refusal behaviour, not in memory quality.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figs/reproduction_adversarial.png}
+  \caption{\textbf{The Adversarial score depends on the reference answer.}
+  We report F1 (\%) (left) and BLEU-1 (\%) (right) on the 446 Adversarial questions of LoCoMo. The blue and green bars score the same answers of our models: blue rewards refusing the question, and green rewards accepting the trap, as in the paper. Only the green bars can be compared with the paper (orange).}
+  \label{fig:adversarial}
+\end{figure}
+
+\subsection{Ablation: link generation and memory evolution}
+\label{sec:ablation}
+We tested the paper's ablation on Qwen2.5-1.5B with $k=10$, on all 1,986 questions. Without ME, older notes are never rewritten. Without LG and ME, notes are also not linked, which is close to a standard search over single messages with added keywords. Tables \ref{tab:ablation} and \ref{tab:ablationchange} and Figure \ref{fig:ablation} show the results.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{F1 of the ablation on Qwen2.5-1.5B: average over the runs, lowest and highest run in brackets.}
+  \label{tab:ablation}
+  \fittable{%
+  \begin{tabular}{lccccc}
+    \toprule
+     & \textbf{MultiHop} & \textbf{Temporal} & \textbf{OpenDom} & \textbf{SingleHop} & \textbf{Advers} \\
+    \midrule
+    Full A-Mem (3 runs) & 18.03 (17.43--18.69) & 23.87 (23.73--24.13) & 14.01 (11.76--16.93) & 25.79 (25.26--26.53) & 60.16 (58.92--60.86) \\
+    Without ME (2 runs) & 17.23 (16.41--18.04) & 22.67 (22.10--23.24) & 14.13 (13.94--14.32) & 26.29 (25.86--26.72) & 59.20 (58.31--60.08) \\
+    Without LG and ME (3 runs) & 16.55 (15.78--17.43) & 25.95 (25.53--26.63) & 13.63 (12.38--15.89) & 25.75 (25.41--26.22) & 61.46 (60.70--62.18) \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{F1 change from full A-Mem, with 95\% margins. Each version is compared with full A-Mem over the same runs.}
+  \label{tab:ablationchange}
+  \fittable{%
+  \begin{tabular}{lcccccc}
+    \toprule
+     & \textbf{MultiHop} & \textbf{Temporal} & \textbf{OpenDom} & \textbf{SingleHop} & \textbf{Advers} & \textbf{All non-Advers} \\
+    \midrule
+    Without ME (2 runs) & $-$1.1 $\pm$2.0 & $-$1.3 $\pm$2.2 & $-$1.0 $\pm$2.8 & +0.9 $\pm$1.4 & $-$1.6 $\pm$2.9 & $-$0.1 $\pm$1.0 \\
+    Without LG and ME (3 runs) & $-$1.5 $\pm$1.5 & +2.1 $\pm$2.0 & $-$0.4 $\pm$2.2 & $-$0.0 $\pm$1.2 & +1.3 $\pm$2.5 & +0.1 $\pm$0.8 \\
+    \midrule
+    Paper, without ME (GPT-4o-mini) & $-$5.7 & $-$14.6 & $-$2.0 & $-$5.5 & $-$5.9 &  \\
+    Paper, without LG and ME & $-$17.4 & $-$21.3 & $-$4.4 & $-$31.4 & $-$34.7 &  \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/reproduction_ablation.png}
+  \caption{\textbf{Ablation of A-Mem: our results with Qwen2.5-1.5B against those of the paper with GPT-4o-mini.}
+  We report F1 (\%) (top) and BLEU-1 (\%) (bottom) for each question category on all 10 LoCoMo conversations (1,986 questions). Our bars are averages over runs (three for full A-Mem, two without ME, three without LG and ME); Table \ref{tab:ablation} gives the lowest and highest run. The two models differ, so the pattern should be compared, not the values. \textit{Advers} is scored against the trap answer, so a higher score means that the model was misled more often.}
+  \label{fig:ablation}
+\end{figure}
+
+\textbf{We measured no overall benefit from the two modules on this model.} Outside Adversarial, the average changes by $-$0.1 $\pm$1.0 points without ME and by +0.1 $\pm$0.8 without LG and ME. Without LG and ME, MultiHop was lower and Temporal was higher in all three runs, by about 2 points on average. Both changes are at the edge of their margins, so they are only hints.
+
+\textbf{Evolution damages many notes with this model.} In two runs that we inspected, 50\% and 52\% of the 5,882 notes ended with the example text of the prompt, ``updated context sentence'', instead of a real context. This never happened without ME. It also affected 29\% of the notes of Qwen2.5-3B, but none of those of Llama-3.2-3B. It may explain why evolution brings no benefit here, but we did not test this.
+
+\textbf{Our result does not contradict the paper}, because the effect may depend on the model. Several explanations are possible, none of them tested:
+\begin{itemize}
+  \item A larger model may produce better links and rewrites. With Qwen2.5-1.5B, only 47\% of the notes had a link in the run we inspected.
+  \item A small model may not find the useful information in the longer prompts that linked notes create.
+  \item For GPT-4o-mini, the paper uses $k=40$ or 50 in its main table, against $k=10$ here, so links add much more text.
+  \item The paper's version without LG and ME scores very low: 9.65 on MultiHop and 13.28 on SingleHop, against 16.55 and 25.75 for our much smaller model. The modules may have been removed in a different way.
+\end{itemize}
+
+\FloatBarrier
+\section{EXTENSION: A GRAPH ALGORITHM FOR THE SEARCH}
+\label{sec:extension}
+
+\subsection{Motivation}
+A-Mem searches with generated keywords and embeddings only, and adds the notes that the LLM linked. With Llama-3.2-1B, this search gives the model only 43\% of the messages that hold the answer. Our extension keeps the memories as they are and changes only this search.
+
+\subsection{Method}
+The graph algorithm works in four steps. Table \ref{tab:method} compares it with A-Mem's search.
+\begin{enumerate}
+  \item Compare every note $n$ with the search text, by meaning (embeddings) and by words (BM25 \cite{bm25}). Rescale both scores to 0--1 and add them:
+  \begin{equation}
+  S(n) = \mathrm{minmax}(\mathrm{embedding}(n)) + \mathrm{minmax}(\mathrm{BM25}(n)).
+  \end{equation}
+  \item Start from the 3 best notes, with weights proportional to $S(n)^4$.
+  \item Spread the score over a graph with Personalized PageRank \cite{pagerank} (restart probability 0.4). Connection weights are 1 between neighbouring messages of the same session, 0.5 between messages 2 apart, and 0.1 for A-Mem's links.
+  \item Combine both scores and give the 10 (or 20) best notes to the model:
+  \begin{equation}
+  \mathrm{final}(n) = 0.4\;\mathrm{minmax}(S(n)) + 0.6\;\mathrm{minmax}(\mathrm{PageRank}(n)).
+  \end{equation}
+\end{enumerate}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{A-Mem's search and the graph algorithm.}
+  \label{tab:method}
+  \fittable{%
+  \begin{tabular}{lp{5cm}p{7.3cm}}
+    \toprule
+     & \textbf{A-Mem} & \textbf{Graph algorithm (ours)} \\
+    \midrule
+    Search text & generated keywords & question + generated keywords \\
+    Search & embeddings & embeddings + BM25 with word stems, combined by score \\
+    Graph & adds the linked notes of each result & PageRank over neighbouring messages, plus weak A-Mem links \\
+    Notes shown & about 17 & 10 or 20 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+Neighbouring messages are connected because of how people talk: a question often resembles a message that asks the same thing, and the answer is in the next message. For example, ``What type of games do Audrey's dogs like to play at the park?'' matches a message in which Andrew asks exactly that. Audrey's reply, ``Fetch and Frisbee'', is only 32nd in the search but 5th after PageRank. A-Mem had not linked the two messages.
+
+\subsection{Choice of the settings: development set and test set}
+We split LoCoMo into two parts (Table \ref{tab:split}).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Development set and test set.}
+  \label{tab:split}
+  \fittable{%
+  \begin{tabular}{lccl}
+    \toprule
+     & \textbf{Conversations} & \textbf{Questions} & \textbf{Used for} \\
+    \midrule
+    Development set & 0--4 & 999 & choosing the settings \\
+    \textbf{Test set} & 5--9 & 987 & \textbf{main results} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+We compared several settings of the search on the development set and kept the best: the search text, the way the two scores are combined, the number and weights of the starting notes, the restart probability, the connection weights, and the balance between search and PageRank. The criterion was the share of evidence messages found, without generating answers, on the memories of three models (Llama-3.2-3B, Qwen2.5-3B and Qwen2.5-1.5B). During development we also looked at the evidence found on the test set twice, but the settings were chosen on the development set only.
+
+The same settings are used for all models and for EverMemBench. A-Mem keeps the paper's usual $k=10$; we did not test whether other settings would improve it.
+
+\subsection{Main results on LoCoMo}
+All versions answer from the same memories, so only the search differs. A-Mem was run again for this comparison, so its scores differ slightly from Table \ref{tab:f1}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Average F1 without Adversarial questions, A-Mem $\rightarrow$ graph algorithm with 10 notes, and average prompt length.}
+  \label{tab:extmain}
+  \fittable{%
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Model} & \textbf{Test set (5--9)} & \textbf{All 10 conversations} & \textbf{Prompt tokens (test set)} \\
+    \midrule
+    Llama-3.2-1B & 20.5 $\rightarrow$ 29.3 (+8.9 $\pm$2.5) & 20.5 $\rightarrow$ 29.1 (+8.6 $\pm$1.7) & 2,656 $\rightarrow$ 1,444 \\
+    Llama-3.2-3B & 25.7 $\rightarrow$ 35.5 (+9.8 $\pm$2.5) & 26.0 $\rightarrow$ 35.8 (+9.7 $\pm$1.7) & 5,253 $\rightarrow$ 1,530 \\
+    Qwen2.5-1.5B & 23.4 $\rightarrow$ 30.9 (+7.5 $\pm$2.3) & 22.6 $\rightarrow$ 30.4 (+7.8 $\pm$1.5) & 2,840 $\rightarrow$ 1,218 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+The gain is similar on the test set and on all 10 conversations (Table \ref{tab:extmain}), so it does not come from choosing the settings on the test questions. The average improves in all 10 conversations, on all three models.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{F1 change from A-Mem by category (test set, 10 notes).}
+  \label{tab:extcat}
+  \fittable{%
+  \begin{tabular}{lccccc}
+    \toprule
+    \textbf{Model} & \textbf{MultiHop} & \textbf{Temporal} & \textbf{OpenDom} & \textbf{SingleHop} & \textbf{Advers (higher = misled more)} \\
+    \midrule
+    Llama-3.2-1B & +0.5 $\pm$4.4 & +6.1 $\pm$5.2 & $-$6.3 $\pm$9.6 & +14.5 $\pm$3.5 & +4.8 $\pm$6.7 \\
+    Llama-3.2-3B & +1.3 $\pm$4.5 & +4.6 $\pm$4.3 & +1.4 $\pm$7.6 & +15.6 $\pm$3.9 & +21.2 $\pm$6.7 \\
+    Qwen2.5-1.5B & $-$0.4 $\pm$3.7 & +4.9 $\pm$4.8 & +1.7 $\pm$8.1 & +11.9 $\pm$3.3 & +14.1 $\pm$6.1 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+SingleHop improves the most, and Temporal also improves on every model (Table \ref{tab:extcat}). MultiHop and OpenDom show no clear change. The model is misled more often on Adversarial questions, clearly so for Llama-3.2-3B and Qwen2.5-1.5B.
+
+ROUGE, METEOR and SBERT show the same pattern on the same answers: all 12 average gains are above their margins (Table \ref{tab:extmetrics} in Appendix \ref{app:extension}).
+
+\subsection{Detailed results for Llama-3.2-1B}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{F1 / BLEU-1 on all 10 conversations (1,986 questions), Llama-3.2-1B.}
+  \label{tab:extdetail}
+  \fittable{%
+  \begin{tabular}{lcccccccc}
+    \toprule
+    \textbf{Version} & \textbf{MultiHop} & \textbf{Temporal} & \textbf{OpenDom} & \textbf{SingleHop} & \textbf{Advers} & \textbf{Average without Advers} & \textbf{Ranking} & \textbf{Prompt tokens} \\
+    \midrule
+    A-Mem & 16.7 / 13.0 & 12.3 / 7.9 & 14.8 / 12.0 & 25.6 / 18.2 & 37.5 / 30.1 & 20.5 / 14.7 & 3.2 / 3.4 & 2,687 \\
+    A-Mem, cut to 10 notes & 16.7 / 13.6 & 11.1 / 7.1 & 13.7 / 11.5 & 25.6 / 18.3 & 38.3 / 31.4 & 20.2 / 14.7 & 3.0 / 3.2 & 1,467 \\
+    \textbf{Graph algorithm, 10 notes} & 19.8 / 14.6 & 16.0 / 9.0 & 11.6 / 10.2 & 39.1 / 27.8 & 45.6 / 36.4 & \textbf{29.1 / 20.4} & 2.2 / 2.2 & \textbf{1,428} \\
+    Graph algorithm, 20 notes & 20.1 / 15.7 & 18.4 / 11.1 & 13.5 / 12.2 & 39.2 / 28.4 & 42.9 / 35.3 & 29.8 / 21.5 & 1.6 / 1.2 & 2,789 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+In Table \ref{tab:extdetail}, the average is over questions, so SingleHop has the largest influence. The ranking (F1 / BLEU-1) is the average place over the five categories among these four versions, and cannot be compared with the paper's ranking. A higher Adversarial score counts as better in this ranking. Prompt tokens is the average length of the full answer prompt.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/extension_locomo_scores.png}
+  \caption{\textbf{Our graph algorithm against the original A-Mem, using Llama-3.2-1B.}
+  We report F1 (\%) (top) and BLEU-1 (\%) (bottom) for each question category on all 10 LoCoMo conversations (1,986 questions; one run per version). The settings were chosen on conversations 0--4. $^*$\textit{Advers} is scored against the trap answer, so a higher score means that the model was misled more often; \textit{Average without Advers} therefore leaves this category out.}
+  \label{fig:extscores}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/extension_locomo_change.png}
+  \caption{\textbf{What the graph algorithm changes compared with the original A-Mem, using Llama-3.2-1B.}
+  Left: share of the messages holding the answer that the search finds, without Adversarial questions. Right: F1 change from A-Mem in points, with 95\% margins. Results cover all 10 LoCoMo conversations (1,986 questions; one run per version), and the settings were chosen on conversations 0--4. A line that crosses 0 means no clear difference. The margins do not cover the variation between runs. $^*$\textit{Advers} is scored against the trap answer, so a higher score means that the model was misled more often.}
+  \label{fig:extchange}
+\end{figure}
+
+With 10 notes, the average F1 rises from 20.5 to 29.1 (+8.6 $\pm$1.7), while the prompt shrinks by 47\%, from 2,687 to 1,428 tokens (Figures \ref{fig:extscores} and \ref{fig:extchange}). Table \ref{tab:extmargins} in Appendix \ref{app:extension} gives the margins for each category.
+
+\textbf{The gain does not come from the shorter prompt.} A-Mem cut to 10 notes, without the linked notes, scores the same as A-Mem ($-$0.3 $\pm$1.3).
+
+\textbf{The gain comes with a better search.} Table \ref{tab:evidence} shows the share of the messages marked by LoCoMo as holding the answer that the search gives to the model.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Evidence found, all 10 conversations without Adversarial questions, Llama-3.2-1B.}
+  \label{tab:evidence}
+  \fittable{%
+  \begin{tabular}{lcccccc}
+    \toprule
+    \textbf{Version} & \textbf{MultiHop} & \textbf{Temporal} & \textbf{OpenDom} & \textbf{SingleHop} & \textbf{All} & \textbf{Notes shown} \\
+    \midrule
+    A-Mem & 30\% & 50\% & 32\% & 45\% & 43\% & 17 \\
+    A-Mem, cut to 10 notes & 24\% & 46\% & 27\% & 42\% & 39\% & 10 \\
+    A-Mem, searching with question + keywords & 35\% & 60\% & 29\% & 54\% & 50\% & 17 \\
+    \textbf{Graph algorithm, 10 notes} & 43\% & 77\% & 41\% & 84\% & \textbf{72\%} & 10 \\
+    Graph algorithm, 20 notes & 57\% & 84\% & 51\% & 90\% & 80\% & 20 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+More evidence does not always give a better answer. In OpenDom, the graph algorithm finds 41\% of the evidence instead of 32\%, but F1 does not improve. We did not test why.
+
+\subsection{Number of notes}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Average F1 without Adversarial questions with 10 and 20 notes (test set).}
+  \label{tab:notes}
+  \fittable{%
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Model} & \textbf{10 notes} & \textbf{20 notes} & \textbf{20 minus 10} \\
+    \midrule
+    Llama-3.2-1B & 29.3 & 30.9 & +1.6 $\pm$2.2 \\
+    Llama-3.2-3B & 35.5 & 35.3 & $-$0.2 $\pm$2.1 \\
+    Qwen2.5-1.5B & 30.9 & 31.6 & +0.7 $\pm$1.8 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+The difference between 10 and 20 notes is not clear for any model (Table \ref{tab:notes}). We recommend 10 notes, because the prompts are about half as long.
+
+\subsection{Ablation of the graph algorithm}
+Each version removes one part of the graph algorithm with 10 notes; the other settings stay the same (Table \ref{tab:extablation} and Figure \ref{fig:extablation}).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{F1 change when one part is removed, and evidence found for the three models in the same order (test set without Adversarial questions).}
+  \label{tab:extablation}
+  \fittable{%
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Removed part} & \textbf{F1, Llama-3.2-1B} & \textbf{F1, Llama-3.2-3B} & \textbf{F1, Qwen2.5-1.5B} & \textbf{Evidence found (same order)} \\
+    \midrule
+    nothing (full method) & 29.3 & 35.5 & 30.9 & 71\% / 72\% / 72\% \\
+    graph (PageRank) & $-$2.6 $\pm$2.2 & $-$3.6 $\pm$2.1 & $-$2.6 $\pm$1.8 & 64\% / 65\% / 66\% \\
+    BM25 & $-$6.8 $\pm$2.4 & $-$6.8 $\pm$2.5 & $-$6.3 $\pm$2.1 & 51\% / 55\% / 49\% \\
+    question in the search text & $-$7.5 $\pm$2.3 & $-$6.1 $\pm$2.1 & $-$4.2 $\pm$1.9 & 52\% / 52\% / 53\% \\
+    \textit{A-Mem, for comparison} & $-$8.9 $\pm$2.5 & $-$9.8 $\pm$2.5 & $-$7.5 $\pm$2.3 & 42\% / 47\% / 46\% \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/extension_ablation.png}
+  \caption{\textbf{What each part of the graph algorithm brings, on three models.}
+  We report the change in average F1 (points) when one part is removed, with 95\% margins, on the LoCoMo test set (conversations 5--9; 778 questions without Adversarial; one run per version). The original A-Mem is shown for comparison. The losses cannot be added up, because the parts work together.}
+  \label{fig:extablation}
+\end{figure}
+
+\textbf{Every part helps on all three models}, but BM25 and the question in the search text matter more than the graph itself. The parts work together, so the losses cannot be added up.
+
+\textbf{PageRank over the graph brings about 30 to 37\% of the gain over A-Mem}, mainly on SingleHop: +2.6 $\pm$2.2 points for Llama-3.2-1B, +3.6 $\pm$2.1 for Llama-3.2-3B and +2.6 $\pm$1.8 for Qwen2.5-1.5B.
+
+\textbf{A-Mem's links add almost nothing to this search.} Without them, the evidence found changes by 0.3 points or less on the test set. The graph works through neighbouring messages. We tested this on the evidence found, not on F1.
+
+\subsection{Why the model is misled more often}
+Adversarial questions usually change one detail of something true, often the person. A better search finds the real message more often, and with it the trap. For example, the question is ``What is the name of \emph{Andrew's} childhood dog?'', but it is Audrey who says ``That one is Max, my childhood dog''. A-Mem did not find this message, and the model correctly refused. The graph algorithm found it, and the model answered ``Max''.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Adversarial questions, Llama-3.2-1B, all 10 conversations.}
+  \label{tab:trap}
+  \fittable{%
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Version} & \textbf{Trap message shown} & \textbf{Advers F1} \\
+    \midrule
+    A-Mem & 44\% & 37.5 \\
+    Graph algorithm, 10 notes & 85\% & 45.6 \\
+    Graph algorithm, 20 notes & 91\% & 42.9 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+The questions where only the graph algorithm shows the trap message (196 of 446) account for 4.2 of the 8.1 points of increase with 10 notes (Table \ref{tab:trap}). The rest is not explained. With 20 notes, the trap message is shown even more often but the score is lower, so this is not the only factor.
+
+The graph itself is not the cause. Without it, the Adversarial score changes by $-$3.1 to +0.4 points, within the margins. On Llama-3.2-3B and Qwen2.5-1.5B, removing BM25 or the question lowers it by 9 to 15 points.
+
+\subsection{Second benchmark: EverMemBench}
+\label{sec:evermembench}
+EverMemBench \cite{evermembench} tests whether the graph algorithm works on other data. It contains company group chats with many people, in 5 projects of about 10,000 messages each. We use the first 2,500 messages of each project and the 432 questions (of 2,400) whose evidence lies in these messages: 112 with a written answer and 320 multiple choice.
+
+The settings are those of LoCoMo; none was chosen on this benchmark. We test two models, Llama-3.2-1B and Llama-3.2-3B. Each one builds its own memories, with the unmodified A-Mem method, and answers from them. The answers use the benchmark's own prompts at temperature 0, in one run. Written answers are scored with F1, and multiple choice questions, which have four options, with accuracy.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Results on EverMemBench (432 questions), 10 notes. *Llama-3.2-1B answers ``A'' to almost every multiple choice question, so these scores cannot be used to compare the versions.}
+  \label{tab:evermem}
+  \fittable{%
+  \begin{tabular}{llcccc}
+    \toprule
+    \textbf{Model} &  & \textbf{A-Mem} & \textbf{Without the graph} & \textbf{Graph algorithm} & \textbf{Gain over A-Mem} \\
+    \midrule
+    Llama-3.2-1B & Written answers, F1 & 13.7 & 21.5 & \textbf{23.4} & \textbf{+9.7 $\pm$6.6} \\
+     & Multiple choice, accuracy* & 22.8 & 22.5 & 22.5 & $-$0.3 $\pm$1.4 \\
+     & Evidence found & 9.9\% & 14.8\% & \textbf{17.7\%} & +7.8 $\pm$1.3 \\
+     & Prompt tokens & 4,172 & 2,554 & \textbf{2,534} & 1.6 times shorter \\
+    \midrule
+    Llama-3.2-3B & Written answers, F1 & 32.2 & 37.8 & \textbf{39.3} & \textbf{+7.1 $\pm$6.8} \\
+     & Multiple choice, accuracy & 37.5 & 42.2 & \textbf{45.0} & \textbf{+7.5 $\pm$5.4} \\
+     & Evidence found & 15.1\% & 16.2\% & \textbf{18.8\%} & +3.7 $\pm$1.3 \\
+     & Prompt tokens & 7,780 & 2,681 & \textbf{2,662} & 2.9 times shorter \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/evermembench_change.png}
+  \caption{\textbf{What the graph algorithm changes on EverMemBench, using Llama-3.2-3B.}
+  Left: share of the evidence messages that the search finds, and average prompt length. Middle and right: change from the original A-Mem in F1 (written answers) and accuracy (multiple choice), in points, with 95\% margins. Results are on the first 2,500 messages of each of the 5 projects of EverMemBench (432 questions; one run). The settings were chosen on LoCoMo, not on this benchmark. A line that crosses 0 means no clear difference. The margins do not cover the variation between runs. The number of questions is in brackets.}
+  \label{fig:everchange}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/evermembench_change_1b.png}
+  \caption{\textbf{What the graph algorithm changes on EverMemBench, using Llama-3.2-1B.}
+  The panels, questions and settings are those of Figure \ref{fig:everchange}. The multiple choice panel is not informative, because this model almost always answers ``A''.}
+  \label{fig:everchangesmall}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/evermembench_scores.png}
+  \caption{\textbf{Scores by question type on EverMemBench, using Llama-3.2-3B.}
+  We report F1 (\%) for written answers (left) and accuracy (\%) for multiple choice (right), on the first 2,500 messages of each of the 5 projects of EverMemBench (432 questions; one run). The settings were chosen on LoCoMo, not on this benchmark. The dashed line is the accuracy of random guessing (25\%). The number of questions is in brackets.}
+  \label{fig:everscores}
+\end{figure}
+
+\textbf{The graph algorithm also improves on A-Mem here}, with shorter prompts (Table \ref{tab:evermem} and Figures \ref{fig:everchange} and \ref{fig:everchangesmall}). On written answers, F1 rises for both models, and the gains are above their margins, though only just for Llama-3.2-3B. On multiple choice, accuracy also rises for Llama-3.2-3B. Each of these three gains appears in 4 of the 5 projects.
+
+\textbf{Multiple choice tells us nothing about Llama-3.2-1B.} This model answers ``A'' to 312 of the 320 questions with A-Mem, and to all of them with the other two versions, whatever the search finds. Its scores are therefore those of a constant answer (22.5\%). Llama-3.2-3B does not have this problem: all its versions score above 31.2\%, the accuracy of the best constant answer.
+
+\textbf{The graph finds more evidence, but its own effect on the answers is not proven here.} Compared with the same search without the graph, it adds +2.9 $\pm$0.6 points of evidence found for Llama-3.2-1B and +2.7 $\pm$0.6 for Llama-3.2-3B. The changes in the answers stay within their margins: +2.0 $\pm$5.6 F1 for Llama-3.2-1B, and +1.5 $\pm$3.3 F1 and +2.8 $\pm$3.6 points of accuracy for Llama-3.2-3B.
+
+\textbf{Evidence found is much lower than on LoCoMo}, mainly because 417 of the 432 questions have more evidence messages (median 23) than the 10 notes we show.
+
+\textbf{The gain is uneven} (Figure \ref{fig:everscores}, and Tables \ref{tab:everwritten} and \ref{tab:everchoice} in Appendix \ref{app:extension} for the margins). On written answers, it comes almost only from questions on one fact, for both models. On multiple choice, with Llama-3.2-3B, it is clear for constraints and roles. Skill goes down, within the margin. Questions on several facts and on durations stay hard for every version; Llama-3.2-1B scores 0 on several facts. For constraints and roles, with Llama-3.2-3B, the graph algorithm finds almost no more evidence than A-Mem (+0.8 $\pm$2.7 and 0.0 $\pm$2.8 points) but scores much higher. The shorter prompts may help here, but we did not test this.
+
+\FloatBarrier
+\section{LIMITATIONS}
+\label{sec:limitations}
+\textbf{Reproduction.} We set out to check whether the results of A-Mem hold when someone else runs the code. For four of the paper's six models (Qwen2.5-1.5B, Qwen2.5-3B, Llama-3.2-1B and Llama-3.2-3B), we found that they mostly do: outside the Adversarial category, 14 of 16 F1 scores are within about 5 points of the paper. However, this answer is only partial. We did not run GPT-4o-mini and GPT-4o, so we cannot say whether the results also hold for large models.
+
+Our scores also compare well with the paper's four baselines: LoCoMo (the full conversation in the prompt), ReadAgent, MemoryBank and MemGPT. However, we did not run these methods ourselves. We rely on their published scores, which were obtained with a different setup, so this comparison is only indicative.
+
+Some gaps with the paper remain, and we would have liked to explain them. Without the authors' predictions, however, we cannot say what caused them. Except for Qwen2.5-1.5B, each result also comes from a single run, so part of the gaps may simply be random variation. Our own setup was not perfectly uniform either. At $k=10$, Llama-3.2-3B had a larger context limit than the other models, so it could still answer prompts that were too long for them. A few model calls also failed, although too few to affect our conclusions: with Llama-3.2-3B, the evolution step timed out for 6 of the 5,882 messages, which were stored without links or updates to older notes, and in the ablation, one question received no answer because its prompt was too long, and was scored 0.
+
+\textbf{Graph algorithm.} We wanted to know whether a better search alone could improve the answers, and on all three models we tested, it did. However, these models are small (1B to 3B), so we do not know whether a large model would benefit as much. We also compared the graph algorithm only with A-Mem and with reduced versions of itself, not with other retrieval methods.
+
+The size of the gain is less certain than its direction. Answers are sampled, so the scores vary: when we generated the LoCoMo answers again from the same memories, the graph algorithm gained +5.0 to +9.2 points over A-Mem on the test set, and the graph itself added +0.4 to +2.1 points. The gain is also not spread evenly over the categories. For Llama-3.2-1B on the test set alone, only SingleHop, Temporal and the average show a clear improvement. Our ablation shows that the graph, BM25 and the question each help, but we did not test the other settings one by one on F1.
+
+Finally, the graph algorithm also improved on A-Mem on EverMemBench, a benchmark on which we chose no setting. However, this test is limited to two models, one run and a quarter of the messages, and the multiple choice questions could be used with only one of the models, because Llama-3.2-1B almost always answers ``A''. With fewer messages there is less to search through, so the full benchmark is harder. Our scores cannot be compared with those of the EverMemBench paper either, because we use only a subset of the questions, and F1 instead of its LLM judge for written answers. Moreover, this benchmark has no Adversarial questions, so it says nothing about the main weakness of our method.
+
+
+\section{CONCLUSION \& FUTURE WORK}
+\label{sec:conclusion}
+We reproduced the A-Mem results approximately for four small models: outside the Adversarial category, 14 of 16 F1 scores are within about 5 points of the paper. The main exception is Qwen2.5-3B, which scores higher than reported on two categories. On Qwen2.5-1.5B, we measured no overall benefit from link generation and memory evolution.
+
+The graph algorithm answers better from the same memories, with shorter prompts. On LoCoMo it adds 7.5 to 9.8 points of F1 on average, and it also improves on A-Mem on a subset of EverMemBench. Most of the gain comes from the better search text and from BM25; the graph over neighbouring messages adds a smaller part. The cost is that small models are misled more often on Adversarial questions.
+
+Future work should make the model check who said what before answering, test larger models, repeat the ablation of A-Mem on a model whose notes are not damaged by evolution, such as Llama-3.2-3B, and run the full EverMemBench.
+
+
+\bibliographystyle{unsrt}
+\begin{thebibliography}{9}
+\bibitem{amem}
+W. Xu, Z. Liang, K. Mei, H. Gao, J. Tan, Y. Zhang. \textit{A-Mem: Agentic Memory for LLM Agents}. 2025. \url{https://arxiv.org/abs/2502.12110}
+\bibitem{locomo}
+A. Maharana, D.-H. Lee, S. Tulyakov, M. Bansal, F. Barbieri, Y. Fang. \textit{Evaluating Very Long-Term Conversational Memory of LLM Agents}. 2024. \url{https://arxiv.org/abs/2402.17753}
+\bibitem{readagent}
+K.-H. Lee, X. Chen, H. Furuta, J. Canny, I. Fischer. \textit{A Human-Inspired Reading Agent with Gist Memory of Very Long Contexts}. 2024. \url{https://arxiv.org/abs/2402.09727}
+\bibitem{memorybank}
+W. Zhong, L. Guo, Q. Gao, H. Ye, Y. Wang. \textit{MemoryBank: Enhancing Large Language Models with Long-Term Memory}. Proceedings of the AAAI Conference on Artificial Intelligence, 38, 19724--19731, 2024.
+\bibitem{memgpt}
+C. Packer, S. Wooders, K. Lin, V. Fang, S. G. Patil, I. Stoica, J. E. Gonzalez. \textit{MemGPT: Towards LLMs as Operating Systems}. 2023. \url{https://arxiv.org/abs/2310.08560}
+\bibitem{bm25}
+S. Robertson, H. Zaragoza. \textit{The Probabilistic Relevance Framework: BM25 and Beyond}. Foundations and Trends in Information Retrieval, 3(4), 333--389, 2009.
+\bibitem{pagerank}
+L. Page, S. Brin, R. Motwani, T. Winograd. \textit{The PageRank Citation Ranking: Bringing Order to the Web}. Stanford InfoLab, 1999.
+\bibitem{evermembench}
+C. Hu, T. Li, X. Gao, H. Chen, Y. Bai, D. Xu, T. Lin, X. Li, Y. Han, J. Pei, Y. Deng. \textit{Evaluating Long-Horizon Memory for Multi-Party Collaborative Dialogues}. 2026. \url{https://arxiv.org/abs/2602.01313}
+\end{thebibliography}
+
+
+\clearpage
+\raggedbottom
+\appendix
+\section{OTHER METRICS OF THE REPRODUCTION}
+\label{app:reproduction}
+Tables \ref{tab:bleu}, \ref{tab:rouge} and \ref{tab:meteor} and Figures \ref{fig:rouge} and \ref{fig:meteor} score the same answers as Table \ref{tab:f1}, so they are not independent evidence. Llama-3.2-1B is below the paper on SBERT in every category, by about 4 points on MultiHop, OpenDom and SingleHop, 8 on Temporal and 22 on Adversarial. For Llama-3.2-3B, the metrics disagree on SingleHop: F1 and SBERT are above the paper, and METEOR is below.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{BLEU-1 of A-Mem on LoCoMo, our runs and the paper.}
+  \label{tab:bleu}
+  \fittable{%
+  \begin{tabular}{llccccc}
+    \toprule
+    \textbf{Model} &  & \textbf{MultiHop} & \textbf{Temporal} & \textbf{OpenDom} & \textbf{SingleHop} & \textbf{Advers} \\
+    \midrule
+    Qwen2.5-1.5B & ours & 12.93 & 18.63 & 10.96 & 19.74 & 54.54 \\
+     & paper & 11.94 & 19.74 & 14.31 & 19.23 & 43.26 \\
+    \midrule
+    Qwen2.5-3B & ours & 13.40 & 18.98 & 9.64 & 26.25 & 31.15 \\
+     & paper & 9.01 & 25.07 & 7.28 & 13.12 & 25.15 \\
+    \midrule
+    Llama-3.2-1B & ours & 14.65 & 8.24 & 11.45 & 19.99 & 33.35 \\
+     & paper & 11.71 & 10.28 & 14.67 & 24.13 & 54.28 \\
+    \midrule
+    Llama-3.2-3B & ours & 16.41 & 17.92 & 10.86 & 23.06 & 42.60 \\
+     & paper & 11.74 & 19.50 & 11.83 & 23.87 & 40.60 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{ROUGE-2 / ROUGE-L of A-Mem on LoCoMo, our runs and the paper.}
+  \label{tab:rouge}
+  \fittable{%
+  \begin{tabular}{llccccc}
+    \toprule
+    \textbf{Model} &  & \textbf{MultiHop} & \textbf{Temporal} & \textbf{OpenDom} & \textbf{SingleHop} & \textbf{Advers} \\
+    \midrule
+    Qwen2.5-1.5B & ours & 5.69 / 17.81 & 3.41 / 22.82 & 2.82 / 12.56 & 15.20 / 26.80 & 47.78 / 59.23 \\
+     & paper & 4.88 / 17.94 & 5.88 / 27.23 & 3.44 / 16.87 & 12.32 / 24.38 & 36.32 / 46.60 \\
+    \midrule
+    Qwen2.5-3B & ours & 7.63 / 21.28 & 4.98 / 24.32 & 2.70 / 11.45 & 18.10 / 31.64 & 27.28 / 33.69 \\
+     & paper & 2.91 / 12.42 & 8.11 / 27.74 & 1.51 / 7.51 & 8.80 / 17.57 & 21.39 / 27.98 \\
+    \midrule
+    Llama-3.2-1B & ours & 6.46 / 18.27 & 3.01 / 13.24 & 2.02 / 11.94 & 14.12 / 27.36 & 31.88 / 40.91 \\
+     & paper & 4.82 / 19.31 & 1.84 / 20.47 & 5.99 / 18.49 & 14.82 / 29.78 & 46.76 / 60.23 \\
+    \midrule
+    Llama-3.2-3B & ours & 7.95 / 22.34 & 6.50 / 23.61 & 2.60 / 12.07 & 20.49 / 34.41 & 36.66 / 45.19 \\
+     & paper & 6.02 / 17.62 & 7.93 / 27.97 & 5.38 / 13.00 & 16.89 / 28.55 & 35.48 / 42.25 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{METEOR / SBERT similarity of A-Mem on LoCoMo, our runs and the paper.}
+  \label{tab:meteor}
+  \fittable{%
+  \begin{tabular}{llccccc}
+    \toprule
+    \textbf{Model} &  & \textbf{MultiHop} & \textbf{Temporal} & \textbf{OpenDom} & \textbf{SingleHop} & \textbf{Advers} \\
+    \midrule
+    Qwen2.5-1.5B & ours & 9.72 / 42.35 & 10.13 / 55.66 & 6.49 / 39.17 & 24.77 / 43.80 & 54.33 / 64.53 \\
+     & paper & 9.49 / 43.49 & 11.92 / 61.65 & 9.11 / 42.58 & 19.69 / 41.93 & 40.64 / 52.44 \\
+    \midrule
+    Qwen2.5-3B & ours & 10.86 / 47.01 & 10.38 / 61.63 & 6.73 / 38.37 & 25.09 / 46.14 & 33.12 / 39.29 \\
+     & paper & 6.25 / 33.72 & 14.04 / 62.54 & 6.56 / 30.60 & 15.98 / 33.98 & 27.36 / 33.72 \\
+    \midrule
+    Llama-3.2-1B & ours & 9.55 / 41.12 & 4.39 / 46.53 & 6.20 / 39.14 & 20.20 / 43.22 & 34.38 / 46.00 \\
+     & paper & 9.01 / 45.16 & 7.50 / 54.79 & 8.30 / 43.42 & 22.46 / 47.07 & 53.72 / 68.00 \\
+    \midrule
+    Llama-3.2-3B & ours & 10.29 / 45.25 & 9.56 / 51.57 & 5.91 / 35.34 & 21.53 / 46.60 & 39.41 / 48.35 \\
+     & paper & 9.74 / 39.32 & 13.19 / 59.70 & 8.09 / 32.27 & 24.30 / 42.86 & 39.74 / 46.76 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/reproduction_rouge.png}
+  \caption{\textbf{Our reproduction of A-Mem against the paper, with ROUGE.}
+  We report ROUGE-2 (\%) (top) and ROUGE-L (\%) (bottom) for each question category on all 10 LoCoMo conversations, for the same answers as Figure \ref{fig:f1}. \textit{Advers} is scored against the trap answer, so a higher score means that the model was misled more often.}
+  \label{fig:rouge}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/reproduction_meteor_sbert.png}
+  \caption{\textbf{Our reproduction of A-Mem against the paper, with METEOR and SBERT similarity.}
+  We report METEOR (\%) (top) and SBERT similarity (\%) (bottom) for each question category on all 10 LoCoMo conversations, for the same answers as Figure \ref{fig:f1}. \textit{Advers} is scored against the trap answer, so a higher score means that the model was misled more often.}
+  \label{fig:meteor}
+\end{figure}
+
+\FloatBarrier
+\section{OTHER RESULTS OF THE GRAPH ALGORITHM}
+\label{app:extension}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Average without Adversarial questions, A-Mem $\rightarrow$ graph algorithm with 10 notes (LoCoMo test set).}
+  \label{tab:extmetrics}
+  \fittable{%
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Model} & \textbf{ROUGE-2} & \textbf{ROUGE-L} & \textbf{METEOR} & \textbf{SBERT} \\
+    \midrule
+    Llama-3.2-1B & 8.3 $\rightarrow$ 14.9 (+6.6 $\pm$1.9) & 20.7 $\rightarrow$ 29.7 (+9.0 $\pm$2.5) & 12.9 $\rightarrow$ 19.2 (+6.3 $\pm$1.9) & 42.4 $\rightarrow$ 49.4 (+7.0 $\pm$2.1) \\
+    Llama-3.2-3B & 14.1 $\rightarrow$ 21.3 (+7.1 $\pm$2.3) & 27.5 $\rightarrow$ 38.1 (+10.5 $\pm$2.6) & 14.8 $\rightarrow$ 21.9 (+7.1 $\pm$2.0) & 45.8 $\rightarrow$ 55.1 (+9.2 $\pm$2.2) \\
+    Qwen2.5-1.5B & 9.5 $\rightarrow$ 15.4 (+5.9 $\pm$1.9) & 23.9 $\rightarrow$ 31.4 (+7.5 $\pm$2.2) & 17.3 $\rightarrow$ 24.5 (+7.2 $\pm$1.9) & 45.8 $\rightarrow$ 51.9 (+6.1 $\pm$1.9) \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{F1 change from A-Mem on LoCoMo with 95\% margins, Llama-3.2-1B. ``5--9'' is the test set and ``all'' is all 10 conversations.}
+  \label{tab:extmargins}
+  \fittable{%
+  \begin{tabular}{lcccccc}
+    \toprule
+    \textbf{Version, conversations} & \textbf{MultiHop} & \textbf{Temporal} & \textbf{OpenDom} & \textbf{SingleHop} & \textbf{Advers} & \textbf{Average without Advers} \\
+    \midrule
+    Graph algorithm, 10 notes, 5--9 & +0.5 $\pm$4.4 & +6.1 $\pm$5.2 & $-$6.3 $\pm$9.6 & +14.5 $\pm$3.5 & +4.8 $\pm$6.7 & \textbf{+8.9 $\pm$2.5} \\
+    Graph algorithm, 10 notes, all & +3.1 $\pm$3.0 & +3.7 $\pm$3.6 & $-$3.2 $\pm$5.3 & +13.6 $\pm$2.4 & +8.1 $\pm$4.3 & \textbf{+8.6 $\pm$1.7} \\
+    Graph algorithm, 20 notes, 5--9 & +1.9 $\pm$3.6 & +8.3 $\pm$5.2 & $-$3.3 $\pm$7.0 & +15.7 $\pm$3.4 & +1.7 $\pm$6.9 & \textbf{+10.4 $\pm$2.3} \\
+    Graph algorithm, 20 notes, all & +3.5 $\pm$2.8 & +6.1 $\pm$3.6 & $-$1.3 $\pm$4.1 & +13.7 $\pm$2.3 & +5.4 $\pm$4.3 & \textbf{+9.3 $\pm$1.6} \\
+    Cut to 10 notes, all & +0.0 $\pm$2.6 & $-$1.1 $\pm$2.9 & $-$1.1 $\pm$4.0 & +0.0 $\pm$1.9 & +0.8 $\pm$4.3 & $-$0.3 $\pm$1.3 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{EverMemBench, written answers by question type (number of questions), F1.}
+  \label{tab:everwritten}
+  \fittable{%
+  \begin{tabular}{llccc}
+    \toprule
+    \textbf{Model} & \textbf{Written, F1} & \textbf{A-Mem} & \textbf{Graph algorithm} & \textbf{Change} \\
+    \midrule
+    Llama-3.2-1B & One fact (55) & 25.2 & 44.6 & +19.3 $\pm$12.8 \\
+     & Several facts (15) & 0.0 & 0.0 & 0.0 $\pm$0.0 \\
+     & Duration (42) & 3.5 & 4.2 & +0.6 $\pm$2.1 \\
+    \midrule
+    Llama-3.2-3B & One fact (55) & 54.2 & 68.0 & +13.8 $\pm$13.0 \\
+     & Several facts (15) & 2.6 & 3.1 & +0.5 $\pm$2.8 \\
+     & Duration (42) & 14.0 & 14.7 & +0.7 $\pm$5.7 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{EverMemBench, multiple choice by question type (number of questions), accuracy, Llama-3.2-3B.}
+  \label{tab:everchoice}
+  \fittable{%
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Multiple choice, accuracy} & \textbf{A-Mem} & \textbf{Graph algorithm} & \textbf{Change} \\
+    \midrule
+    Constraint (74) & 51.4 & 68.9 & +17.6 $\pm$12.1 \\
+    Role (48) & 41.7 & 58.3 & +16.7 $\pm$13.5 \\
+    Update (30) & 53.3 & 63.3 & +10.0 $\pm$17.2 \\
+    Proactivity (87) & 23.0 & 27.6 & +4.6 $\pm$9.0 \\
+    Style (36) & 27.8 & 30.6 & +2.8 $\pm$16.5 \\
+    Skill (45) & 35.6 & 24.4 & $-$11.1 $\pm$14.2 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\end{document}

@@ -153,7 +153,7 @@ def plot_grouped(rows: dict, flags: dict) -> Path:
             ax.set_xticklabels(category_labels(model), fontsize=8.5)
             ax.set_ylim(0, row_max * 1.12)
             if c == 0:
-                ax.set_ylabel(metric_name, fontsize=10, color=TEXT_1)
+                ax.set_ylabel(f"{metric_name} (%)", fontsize=10, color=TEXT_1)
             if r == 0:
                 ax.set_title(model, fontsize=11, color=TEXT_1, pad=10)
 
@@ -163,10 +163,9 @@ def plot_grouped(rows: dict, flags: dict) -> Path:
         loc="upper right", bbox_to_anchor=(0.99, 0.985), frameon=False,
         fontsize=9, labelcolor=TEXT_2, ncols=2,
     )
-    fig.suptitle("A-Mem on LoCoMo-10: our reproduction vs the paper",
-                 fontsize=13, color=TEXT_1, x=0.012, ha="left", y=0.975)
-    fig.text(0.012, 0.012, saved_note(rows), fontsize=9, color=TEXT_2, ha="left")
-    fig.tight_layout(rect=(0, 0.03, 1, 0.93))
+    if note := saved_note(rows):
+        print(note)
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
     path = OUT_DIR / "table1_ours_vs_paper.png"
     fig.savefig(path, dpi=200, facecolor=SURFACE)
     plt.close(fig)

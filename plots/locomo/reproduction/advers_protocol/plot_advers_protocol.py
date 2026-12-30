@@ -54,8 +54,8 @@ GRID = "#e8e8e8"
 AXIS = "#cccccc"
 
 SERIES = [
-    ("ours — upstream default (ref: “Not mentioned…”)", AS_RUN),
-    ("ours — paper protocol (ref: adversarial answer)", LEGACY),
+    ("ours, scored against the refusal", AS_RUN),
+    ("ours, scored against the trap answer (as in the paper)", LEGACY),
     ("paper, as reported", PAPER),
 ]
 
@@ -130,17 +130,11 @@ def main() -> None:
             ax.spines[side].set_color(AXIS)
         ax.tick_params(colors=TEXT_2, length=0)
 
-    fig.suptitle("LoCoMo category 5 (Adversarial): the score depends on which reference you use",
-                 fontsize=15, color=TEXT_1, x=0.012, ha="left", y=0.975)
-    fig.text(0.012, 0.915,
-             "Same predictions, same metric code, two reference strings. Upstream's default rewards refusing the "
-             "bait;\nthe paper's protocol rewards falling for it. Only the aqua bar is comparable to the orange one.",
-             fontsize=10, color=TEXT_2, ha="left", va="top")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower left", bbox_to_anchor=(0.012, 0.005),
                frameon=False, fontsize=9.5, labelcolor=TEXT_2, ncol=3, handlelength=1.2,
                columnspacing=2.2)
-    fig.tight_layout(rect=[0, 0.07, 1, 0.84])
+    fig.tight_layout(rect=[0, 0.07, 1, 1])
 
     png = OUT_DIR / "advers_protocol.png"
     fig.savefig(png, dpi=150, facecolor=SURFACE)

@@ -1,6 +1,6 @@
 """Bar plot of the ablation (paper Table 3): full A-Mem against A-Mem with parts removed.
 
-Left: ours, the average over the rounds, with one dot per round. The default model is qwen2.5-1.5b.
+Left: ours, the average over the rounds. The default model is qwen2.5-1.5b.
 Right: the paper's GPT-4o-mini results. The model and k differ, so compare the pattern, not the values.
 
 Reads : results/reproduction/tables/table3_ablation.csv
@@ -23,7 +23,6 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -70,10 +69,7 @@ def main() -> None:
                     x = i + (v - 1) * (WIDTH + 0.02)
                     vals = [float(row[f"{cat}_{key}"]) for row in table[model, variant]]
                     ax.bar(x, st.mean(vals), WIDTH, color=color, linewidth=0, zorder=3)
-                    if len(vals) > 1:
-                        ax.scatter([x] * len(vals), vals, s=16, color=TEXT_1, edgecolor=SURFACE,
-                                   linewidth=0.7, zorder=4)
-                    ax.text(x, max(vals) + top * 0.018, f"{st.mean(vals):.1f}", ha="center", va="bottom",
+                    ax.text(x, st.mean(vals) + top * 0.018, f"{st.mean(vals):.1f}", ha="center", va="bottom",
                             fontsize=8, color=TEXT_2, zorder=5)
             ax.set_facecolor(SURFACE)
             ax.yaxis.grid(True, color=GRID, linewidth=0.8)
@@ -88,18 +84,9 @@ def main() -> None:
         axes[r][0].set_ylabel(f"{metric} (%)", fontsize=10, color=TEXT_1)
 
     handles = [Patch(facecolor=c, label=label) for _, label, c in VARIANTS]
-    repeated = max(len(table[MODEL, v]) for v, _, _ in VARIANTS) > 1
-    if repeated:
-        handles.append(Line2D([], [], marker="o", linestyle="", color=TEXT_1, markersize=4, label="one round"))
-    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.006, 0.955), frameon=False,
+    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.006, 0.995), frameon=False,
                fontsize=9, labelcolor=TEXT_2, ncols=4)
-    fig.suptitle("A-Mem on LoCoMo-10, ablation (Table 3): what happens when parts are removed",
-                 fontsize=13, color=TEXT_1, x=0.012, ha="left", y=0.98)
-    rounds = ", ".join(f"{label.split(' (')[0]} {len(table[PANELS[0][0], v])}" for v, label, _ in VARIANTS)
-    fig.text(0.012, 0.012, (f"Ours: average over rounds ({rounds}). " if repeated else "Ours: one run per version. ")
-             + "Advers is scored against the trap answer, "
-             "so a higher score means the model was misled more often.", fontsize=8.5, color=TEXT_2)
-    fig.tight_layout(rect=(0, 0.03, 1, 0.92))
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(OUT, dpi=200, facecolor=SURFACE)
     print(f"Wrote {OUT.relative_to(ROOT)}")
 

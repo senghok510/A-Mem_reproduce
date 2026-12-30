@@ -29,6 +29,4 @@ for ax, (tag, name) in zip(axes, MODELS.items()):
     ax.set_ylim(len(ROWS) - 0.5, -0.6)
     ax.set_xlabel("F1 change (points)", fontsize=9, color=TEXT_2)
     ax.set_title(f"{name} (full method: {one_decimal(float(table['graph_tuned']['non-Advers']))})", fontsize=11, color=TEXT_1, loc="left", pad=10)
-finish(fig, "What each part brings on LoCoMo: F1 change when it is removed from our method",
-       "Average F1 without Advers, conversations 5-9 (not used for tuning), 778 questions, one run per version. Lines: 95% margins.\n"
-       "The losses cannot be added up, because the parts work together.", HERE / "ablation.png")
+finish(fig, HERE / "ablation.png")
