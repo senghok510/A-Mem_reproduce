@@ -19,7 +19,6 @@ from pathlib import Path
 import yaml
 
 from extension.common import ROOT
-from extension.method.answer_prompt import use_prompt
 from extension.method.graph_retrieval import use_retrieval
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -32,9 +31,8 @@ versions = yaml.safe_load(args.config.read_text())["versions"]
 if args.version not in versions:
     parser.error(f"unknown version {args.version}; the config has {', '.join(versions)}")
 settings = dict(versions[args.version])
-k, prompt = settings.pop("k"), settings.pop("prompt", [])
+k = settings.pop("k")
 use_retrieval(settings.pop("retrieval"), **settings)
-use_prompt(prompt)
 print(f"version: {args.version} {versions[args.version]}", flush=True)
 
 script = ROOT / "experiments" / "reproduction" / "table3" / "ablation_eval.py"

@@ -1,0 +1,7 @@
+model,variant,round,MultiHop_f1,MultiHop_bleu1,Temporal_f1,Temporal_bleu1,OpenDom_f1,OpenDom_bleu1,SingleHop_f1,SingleHop_bleu1,Advers_f1,Advers_bleu1
+llama3.2-3b,w/o LG & ME,1,21.42,16.41,19.63,14.01,10.93,9.13,30.96,22.73,46.04,44.26
+llama3.2-3b,w/o ME,1,20.03,14.94,21.02,14.68,8.03,8.75,31.84,23.68,48.06,45.88
+llama3.2-3b,A-Mem,1,21.27,16.41,20.97,15.64,11.55,10.86,31.96,23.06,44.58,42.6
+gpt-4o-mini (paper),w/o LG & ME,,9.65,7.09,24.55,19.48,7.77,6.7,13.28,10.3,15.32,18.02
+gpt-4o-mini (paper),w/o ME,,21.35,15.13,31.24,27.31,10.13,10.85,39.17,34.7,44.16,45.33
+gpt-4o-mini (paper),A-Mem,,27.02,20.09,45.85,36.67,12.14,12.0,44.65,37.06,50.03,49.47

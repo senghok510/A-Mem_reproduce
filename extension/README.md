@@ -6,9 +6,9 @@ The settings of every version are in `experiments/configs/graph_retrieval.yaml`.
 | Path | What it does |
 |---|---|
 | `method/graph_retrieval.py` | **The method**: embeddings + BM25, then PageRank |
-| `method/answer_prompt.py`, `method/dates.py` | Prompt and date tests (not part of the final method) |
 | `locomo/` | LoCoMo: runs, tables, ablation |
 | `evermem/` | EverMemBench: build memories, answer, score |
+| `adaptive_k/` | Adaptive-k, a separate extension: see the last section |
 | `common.py`, `serve.sh` | Shared paths and helpers; starts the vLLM server |
 
 ## LoCoMo
@@ -43,3 +43,15 @@ LIMIT=5000 extension/evermem/run.sh                   # continues to 5,000; run 
 ```
 
 The data goes in `data/evermembench/` (see `evermem/data.py`).
+
+## Adaptive-k
+
+Another way to change the search: the number of notes is set by the largest similarity gap instead of a fixed k.
+
+```bash
+extension/adaptive_k/run.sh                           # Qwen2.5-1.5B, then Llama-3.2-1B; resumable
+RATIO=0.1 extension/adaptive_k/run.sh                 # first conversation only
+.venv/bin/python -m extension.adaptive_k.compare_models   # joins the tables of finished models
+```
+
+Writes `results/extension/adaptive_k/`. Results of the finished Qwen2.5-1.5B run: `results/extension/tables/adaptive_k_qwen2.5-1.5b_*.csv`.

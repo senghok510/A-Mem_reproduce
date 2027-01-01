@@ -28,7 +28,7 @@ KEYWORDS = RESULTS / "keywords_llama3.2-1b.json"
 
 def main() -> None:
     folder = Path(sys.argv[1])
-    versions = {**{v: p for v, p in VERSIONS.items() if "prompt" not in p},  # same search as others
+    versions = {**VERSIONS,
                 "original, question+keywords": {"retrieval": "original", "k": 10, "query": "question+keywords"}}
     keywords = {(r["conv"], r["qa"]): r["keywords"] for r in json.loads(KEYWORDS.read_text())}
     with contextlib.redirect_stdout(io.StringIO()):

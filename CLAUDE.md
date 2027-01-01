@@ -19,12 +19,12 @@ comparable to the paper. Put changes in `extension/` or `baselines/`, and harnes
 paper's protocol with no changes or improvements. Anything beyond that (side analyses such as
 `plots/locomo/reproduction/advers_protocol/`, baselines, the extension) goes outside those subfolders.
 
-`baselines/full_context.py` and `experiments/run_example.sh` are stubs (`NotImplementedError` / TODO).
-The extension (graph retrieval, LoCoMo and EverMemBench runs) is described in `extension/README.md`. The README's "Reproducing each table" table is also still a TODO.
+`baselines/full_context.py` is a stub (`NotImplementedError`).
+The extensions (graph retrieval on LoCoMo and EverMemBench; Adaptive-k in `extension/adaptive_k/`) are described in `extension/README.md`. The README lists the command for every result.
 
 ## Environment
 
-The README's `python -m venv` instructions do not work here. The system Python 3.12 lacks dev headers,
+A plain `python -m venv` does not work here. The system Python 3.12 lacks dev headers,
 and vLLM's Triton JIT shells out to gcc during KV-cache profiling, failing with
 `Python.h: No such file or directory`. Use uv's managed Python, which ships headers:
 

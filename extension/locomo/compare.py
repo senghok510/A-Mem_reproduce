@@ -11,7 +11,7 @@ Splits: held_out (conversations not used for tuning) and all. A split is written
 finished all of its conversations.
 
 Usage: python -m extension.locomo.compare [tag]                            # default llama3.2-1b
-       python -m extension.locomo.compare <tag> ablation|prompt|dates    # a smaller test, see compare_tests.py
+       python -m extension.locomo.compare <tag> ablation                # a smaller test, see compare_tests.py
 Reads  results/extension/raw/<tag>_<version>/conv_N.json, logs/extension/
 Writes results/extension/tables/table1_<tag>.csv (held_out) and table1_<tag>_all.csv
 """

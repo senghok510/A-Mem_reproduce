@@ -6,8 +6,6 @@
 # Settings of each version: experiments/configs/graph_retrieval.yaml.
 #
 # Usage, from anywhere:  extension/locomo/run_comparison.sh
-#   VERSIONS="graph_speaker graph_speaker_check original_speaker_check" extension/locomo/run_comparison.sh   # prompt test
-#   VERSIONS="original_dates graph_dates" CONVS="0 1 2 3 4" JOBS=10 extension/locomo/run_comparison.sh              # date test
 #   VERSIONS="graph_tuned" extension/locomo/run_comparison.sh     # only some versions (memories must exist)
 # Resumable: finished conversations are kept in results/extension/raw/ and skipped.
 # =============================================================================

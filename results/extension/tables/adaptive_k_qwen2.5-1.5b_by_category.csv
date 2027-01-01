@@ -1,0 +1,16 @@
+category_id,category,config,n_questions,exact_match_pct,f1_pct,bleu1_pct,avg_k,avg_input_tokens,avg_latency_s,answer_failures
+1,MultiHop,Original A-MEM (fixed k=10),282,0.35,17.10,13.66,10.00,2956.0,1.273,0
+1,MultiHop,Adaptive-k (no buffer),282,0.00,13.58,10.38,126.41,4185.4,7.254,0
+1,MultiHop,"Adaptive-k (B=5, top 90%)",282,0.71,17.49,13.41,7.59,2235.8,1.148,0
+2,Temporal,Original A-MEM (fixed k=10),321,2.49,22.43,17.79,10.00,2841.9,1.276,0
+2,Temporal,Adaptive-k (no buffer),321,0.93,23.03,18.48,113.69,3459.2,6.960,0
+2,Temporal,"Adaptive-k (B=5, top 90%)",321,2.18,23.63,19.01,7.30,2118.4,1.077,0
+3,OpenDom,Original A-MEM (fixed k=10),96,4.17,17.09,14.06,10.00,2935.4,1.390,0
+3,OpenDom,Adaptive-k (no buffer),96,5.21,15.58,14.16,150.60,4245.7,10.110,0
+3,OpenDom,"Adaptive-k (B=5, top 90%)",96,3.12,12.45,11.41,7.65,2242.2,1.282,0
+4,SingleHop,Original A-MEM (fixed k=10),841,2.97,25.76,18.85,10.00,2943.7,1.405,0
+4,SingleHop,Adaptive-k (no buffer),841,2.73,20.96,15.50,125.49,2989.6,3.225,0
+4,SingleHop,"Adaptive-k (B=5, top 90%)",841,3.45,25.09,18.43,7.65,2249.4,1.346,0
+5,Advers,Original A-MEM (fixed k=10),446,23.99,36.81,33.65,10.00,2948.0,1.085,0
+5,Advers,Adaptive-k (no buffer),446,25.78,41.78,37.69,125.30,3217.0,1.686,0
+5,Advers,"Adaptive-k (B=5, top 90%)",446,24.22,38.03,34.63,7.78,2296.7,1.027,0

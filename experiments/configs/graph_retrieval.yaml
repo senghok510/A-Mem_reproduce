@@ -31,13 +31,6 @@ versions:
   no_question: {<<: *tuned, query: keywords}      # search with the generated keywords only, like A-Mem
   no_links: {<<: *tuned, link_weight: 0}          # graph of nearby messages only (evidence test only)
   no_neighbours: {<<: *tuned, turn_weight: 0}     # graph of A-Mem's links only (evidence test only)
-  # Same search as above, other answer prompt (extension/method/answer_prompt.py). Goal: fewer traps accepted in Advers.
-  graph_speaker: {<<: *tuned, prompt: [clear_speaker]}
-  graph_speaker_check: {<<: *tuned, prompt: [clear_speaker, check_person]}
-  original_speaker_check: {retrieval: original, k: 10, prompt: [clear_speaker, check_person]}
-  # Same search again; relative time words in the messages get their date (extension/method/dates.py). Goal: Temporal.
-  original_dates: {retrieval: original, k: 10, prompt: [resolve_dates]}
-  graph_dates: {<<: *tuned, prompt: [resolve_dates]}
 
 tuning:                               # done with recall of the evidence messages, without generating answers
   used_for_tuning: [0, 1, 2, 3, 4]    # conversations; report results on the others separately

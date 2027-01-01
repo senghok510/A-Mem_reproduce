@@ -1,0 +1,4 @@
+config,n_questions,exact_match_pct,f1_pct,bleu1_pct,avg_k,std_k,avg_input_tokens,avg_latency_s,answer_failures
+Original A-MEM (fixed k=10),1986,7.30,26.05,21.03,10.00,0.00,2929.6,1.293,0
+Adaptive-k (no buffer),1986,7.35,24.66,20.17,124.88,244.98,3347.1,4.388,0
+"Adaptive-k (B=5, top 90%)",1986,7.50,26.07,21.11,7.61,2.79,2236.6,1.200,0
